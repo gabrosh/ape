@@ -201,6 +201,9 @@ let private dispatchNormalMain
         | NoModif     InputKey.Apostrophe   -> NextMode (selectRegister 0 false)
         | NoModif     InputKey.Quotation    -> NextMode (selectRegister 0 true )
         
+        | Alt         InputKey.Z            -> textArea.SwitchToPriSearch ()
+                                               NextMode (NormalMode NormalMainState)
+
         | NoModif     InputKey.Z            -> textArea.ToggleSndSearch ()
                                                NextMode (NormalMode NormalMainState)
 
@@ -443,6 +446,10 @@ let private dispatchPromptNormalMain
 
         | NoModif     InputKey.Apostrophe   -> NextMode (promptSelectRegister promptType false)
         | NoModif     InputKey.Quotation    -> NextMode (promptSelectRegister promptType true )
+
+        | Alt         InputKey.Z            -> areasToRender <- toRenderStatus
+                                               textArea.SwitchToPriSearch ()
+                                               KeepMode
 
         | NoModif     InputKey.Z            -> areasToRender <- toRenderStatus
                                                textArea.ToggleSndSearch ()

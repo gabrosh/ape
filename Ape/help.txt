@@ -292,6 +292,7 @@ Normal mode - enter Prompt Insert mode:
 
 Normal mode - primary and secondary prompts:
 
+p    <a-z>           switch to primary "search" and "extract" prompts
 p    z               toggle between primary and secondary "search" and "extract" prompts
 
 

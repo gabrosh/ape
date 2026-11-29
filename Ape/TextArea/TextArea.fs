@@ -104,6 +104,9 @@ type TextArea (
     member _.ApplySettings () =
         myBuffers.UpdateCurrentMainContext ()
 
+    member _.SwitchToPriSearch () =
+        myBuffer.SwitchToPriSearch ()
+    
     member _.ToggleSndSearch () =
         myBuffer.ToggleSndSearch ()
     

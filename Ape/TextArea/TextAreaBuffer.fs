@@ -255,6 +255,7 @@ type TextAreaBuffer (
 
         member this.ReSearchMatching ()    = this.ReSearchMatching ()
         member this.ClearSearchMatching () = this.ClearSearchMatching ()        
+        member this.SwitchToPriSearch ()   = myMatchRanges.SwitchToPriSearch ()
         member this.ToggleSndSearch ()     = myMatchRanges.ToggleSndSearch ()
 
         // Undo/Redo

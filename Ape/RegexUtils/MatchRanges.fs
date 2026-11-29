@@ -36,14 +36,13 @@ with
     
     member this.ActiveState = this.states[this.activeStateInd]
           
-    member this.AreAllCleared =
-        this.states[0].isCleared && this.states[1].isCleared
-
     member this.IsSndSearch = this.activeStateInd = 1
         
+    member this.SwitchToPriSearch () =
+        this.activeStateInd <- 0
+
     member this.ToggleIsSndSearch () =
-        this.activeStateInd <-
-            if this.activeStateInd = 1 then 0 else 1
+        this.activeStateInd <- this.activeStateInd ^^^ 1
                 
     member this.Clone () =
         {
@@ -89,6 +88,9 @@ type MatchRanges (
     member _.IsSndSearch = mySearchStates.IsSndSearch
     member _.LastRegex   = mySearchStates.ActiveState.lastRegex
     
+    member _.SwitchToPriSearch () =
+        mySearchStates.SwitchToPriSearch ()
+        
     member _.ToggleSndSearch () =
         mySearchStates.ToggleIsSndSearch ()
 

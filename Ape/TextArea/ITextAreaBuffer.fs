@@ -56,6 +56,9 @@ type ITextAreaBuffer =
     abstract member ClearSearchMatching:
         unit -> unit
 
+    abstract member SwitchToPriSearch:
+        unit -> unit
+    
     abstract member ToggleSndSearch:
         unit -> unit
     
