@@ -73,10 +73,10 @@ let ERROR_EMPTY_REGISTER_VALUE =
 let WARNING_MATCH_LINES_COUNT_LIMIT_EXCEEDED =
     WarningMessage , "Match lines count limit exceeded."
 
-let ERROR_NOTHING_TO_SEARCH_FOR =
-    ErrorMessage   , "Nothing to search for."
-let ERROR_NOTHING_TO_EXTRACT =
-    ErrorMessage   , "Nothing to extract."
+let WARNING_NOTHING_TO_SEARCH_FOR =
+    WarningMessage , "Nothing to search for."
+let WARNING_NOTHING_TO_EXTRACT =
+    WarningMessage   , "Nothing to extract."
 let WARNING_NO_MATCH_FOUND =
     WarningMessage , "No match found."
 let INFO_NO_SELECTIONS_DISCARDED =

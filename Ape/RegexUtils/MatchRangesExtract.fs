@@ -94,6 +94,16 @@ type MatchRangesExtract (
 
     member _.AreAllClearedExtract = myExtractStates.AreAllCleared
 
+    member this.ExtractStatusChar =
+        let isByPrimary   = not myExtractStates[0].isCleared
+        let isBySecondary = not myExtractStates[1].isCleared
+        
+        match isByPrimary, isBySecondary with
+        | true , true  -> 'B'
+        | true , false -> '1'
+        | false, true  -> '2'
+        | false, false -> '.'
+
     // virtual
 
     override this.Search (regex: string) =
@@ -116,89 +126,87 @@ type MatchRangesExtract (
         this.ReSearchNormal this.SearchStates.ActiveState myLinesExtract
     
     override this.UpdateAfterChange () =
+        let activeStates, inactiveStates = this.GetStates ()
+        
         if not this.AreAllClearedExtract then
-            this.HandleSearchBeforeUpdate (this.GetStates 0)
-            this.HandleSearchBeforeUpdate (this.GetStates 1)
-
+            this.HandleSearchesAndUpdate activeStates inactiveStates
+        else
+            this.ClearSearchAux (fst activeStates  )
+            this.ClearSearchAux (fst inactiveStates)
+            
             this.Update ()
             
-            this.HandleSearchAfterUpdate (this.GetStates 0)
-            this.HandleSearchAfterUpdate (this.GetStates 1)
-        else
-            this.ClearSearchAux this.SearchStates[0]
-            this.ClearSearchAux this.SearchStates[1]
-
-            this.Update ()
-
-            this.SearchAuxIfNotCleared this.SearchStates[0] myLinesExtract
-            this.SearchAuxIfNotCleared this.SearchStates[1] myLinesExtract
+            this.SearchAuxIfNotCleared (fst activeStates  ) myLinesExtract
+            this.SearchAuxIfNotCleared (fst inactiveStates) myLinesExtract
 
     // extract
 
     /// Extracts lines from myLines according to given regex.
     member this.Extract (regex: string) =
         match tryMakeRegexObject regex with
-        | Ok regexObject ->
-            this.SearchStates.ActiveState.lastRegex <- Some regex
-            this.SearchStates.ActiveState.isCleared <- false
-
-            this.SearchAuxForExtract
-                (this.GetStates this.SearchStates.activeStateInd) myLines
-                regex regexObject                
-            this.SearchAuxIfNotClearedForExtract
-                (this.GetStates this.SearchStates.inactiveStateInd) myLines
+        | Ok _regexObject ->
+            let activeStates, inactiveStates = this.GetStates ()        
+            let searchState, extractState = activeStates
             
-            this.Update ()
+            searchState.lastRegex <- Some regex
+            searchState.isCleared <- false
+
+            // (not isCleared) => (lastRegex <> None)
+            extractState.lastRegex <- searchState.lastRegex
+            extractState.isCleared <- false
+            extractState.isSearchInExtract <- false
+            
+            this.HandleSearchesAndUpdate activeStates inactiveStates
         | Error e ->
             myUserMessages.RegisterMessage (makeErrorMessage e)
             
     /// Extracts lines from myLines according to the regex used in the last call to Search or Extract.
     member this.ReExtract () =
-        if not this.AreAllClearedSearch then
-            this.SearchAuxIfNotClearedForExtract (this.GetStates 0) myLines
-            this.SearchAuxIfNotClearedForExtract (this.GetStates 1) myLines
+        let activeStates, inactiveStates = this.GetStates ()                
+        let searchState, extractState = activeStates
 
-            this.Update ()
+        if not searchState.isCleared then        
+            // (not isCleared) => (lastRegex <> None)
+            extractState.lastRegex <- searchState.lastRegex
+            extractState.isCleared <- false
+            extractState.isSearchInExtract <- false
         else
-            myUserMessages.RegisterMessage ERROR_NOTHING_TO_EXTRACT            
+            myUserMessages.RegisterMessage WARNING_NOTHING_TO_EXTRACT
+
+        this.HandleSearchesAndUpdate activeStates inactiveStates
 
     /// Clears the extract and searches for the regex used in the last calls to Search or Extract.
     member this.ClearExtract () =
-        myExtractStates[0].isCleared <- true
-        myExtractStates[1].isCleared <- true
+        let activeStates, inactiveStates = this.GetStates ()        
+        let _searchState, extractState = activeStates
 
-        this.ClearSearchAux this.SearchStates[0]
-        this.ClearSearchAux this.SearchStates[1]
-
-        this.Update ()
-
-        this.SearchAuxIfNotCleared this.SearchStates[0] myLinesExtract
-        this.SearchAuxIfNotCleared this.SearchStates[1] myLinesExtract
+        extractState.isCleared <- true
+                    
+        this.HandleSearchesAndUpdate activeStates inactiveStates
 
     // auxiliary
 
-    member private this.GetStates statInd =
-        this.SearchStates[statInd], myExtractStates[statInd]
-            
-    member private this.SearchAuxIfNotClearedForExtract (searchState, extractState) lines =
-        if not searchState.isCleared then
-            // (not isCleared) => (lastRegex <> None)
-            let regex = searchState.lastRegex |> Option.get
-            let regexObject = makeRegexObject regex
+    member private this.GetStates () :
+        (SearchState * ExtractState) * (SearchState * ExtractState)
+      =
+        (
+            this.SearchStates[this.SearchStates.activeStateInd],
+            myExtractStates[this.SearchStates.activeStateInd]
+        ),
+        (
+            this.SearchStates[this.SearchStates.inactiveStateInd],
+            myExtractStates[this.SearchStates.inactiveStateInd]
+        )
 
-            extractState.lastRegex <- Some regex
-            extractState.isCleared <- false
-            extractState.isSearchInExtract <- false
+    member private this.HandleSearchesAndUpdate activeStates inactiveStates =             
+        this.HandleSearchBeforeUpdate activeStates
+        this.HandleSearchBeforeUpdate inactiveStates
+        
+        this.Update ()
+        
+        this.HandleSearchAfterUpdate activeStates
+        this.HandleSearchAfterUpdate inactiveStates
 
-            this.SearchAux searchState lines regex regexObject
-            
-    member private this.SearchAuxForExtract (searchState, extractState) lines regex regexObject =
-        extractState.lastRegex <- Some regex
-        extractState.isCleared <- false
-        extractState.isSearchInExtract <- false
-
-        this.SearchAux searchState lines regex regexObject
-            
     member private this.HandleSearchBeforeUpdate (searchState, extractState) =
         if not extractState.isCleared then
             // (not isCleared) => (lastRegex <> None)
@@ -209,7 +217,7 @@ type MatchRangesExtract (
             this.ClearSearchAux searchState
     
     member private this.HandleSearchAfterUpdate (searchState, extractState) =
-        if extractState.isSearchInExtract then
+        if extractState.isCleared || extractState.isSearchInExtract then
             if not searchState.isCleared then
                 // (not isCleared) => (lastRegex <> None)
                 let regex = searchState.lastRegex |> Option.get

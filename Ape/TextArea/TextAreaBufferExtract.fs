@@ -215,11 +215,9 @@ type TextAreaBufferExtract (
         member this.IsDiskFileChanged      = None
         member this.HasUndoToRegister      = this.HasUndoToRegister
         member this.HasUndoLinesToRegister = this.HasUndoLinesToRegister
+        member this.StatusChar             = myMatchRanges.ExtractStatusChar
         member this.IsSndSearch            = myMatchRanges.IsSndSearch
         
-        member this.StatusChar =
-            if myMatchRanges.AreAllClearedExtract then 'O' else '.'
-            
         // commands
 
         member this.PerformCommand isNormalMode isExtending command count =

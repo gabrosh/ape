@@ -86,18 +86,16 @@ type MatchRanges (
 
     // public properties
 
-    member _.AreAllClearedSearch = mySearchStates.AreAllCleared
-    
     member _.IsSndSearch = mySearchStates.IsSndSearch
     member _.LastRegex   = mySearchStates.ActiveState.lastRegex
-    
-    // internal properties
-
-    member internal _.SearchStates = mySearchStates
     
     member _.ToggleSndSearch () =
         mySearchStates.ToggleIsSndSearch ()
 
+    // internal properties
+
+    member internal _.SearchStates = mySearchStates
+    
     /// Returns count of text ranges in the active main group.
     member this.GetMainGroupCount () =
         this.GetMainGroupCountAux mySearchStates.ActiveState
@@ -187,7 +185,7 @@ type MatchRanges (
 
             this.SearchAux state lines regex (makeRegexObject regex)
         | None ->
-            myUserMessages.RegisterMessage ERROR_NOTHING_TO_SEARCH_FOR
+            myUserMessages.RegisterMessage WARNING_NOTHING_TO_SEARCH_FOR
 
     /// Clears text ranges from the last call to Search.
     member internal this.ClearSearchNormal state =
