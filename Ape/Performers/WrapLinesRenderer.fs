@@ -215,7 +215,7 @@ type WrapLinesRenderer (
                 | ModifyingCommand  ( AlignSelectionAux _ )
                 | TextRangesCommand ( FillWithChar _      )
                 | TextRangesCommand ( ToUppercase         )
-                | TextRangesCommand ( InvertCase          )
+                | TextRangesCommand ( ToLowerCase         )
                 | TextRangesCommand ( TabsToSpaces        )
                 | TextRangesCommand ( RegexEscape         )
                 | TextRangesCommand ( Indent              ) -> (line, this.GetLineRowFirstChar line lineRow)

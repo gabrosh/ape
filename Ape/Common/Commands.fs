@@ -77,7 +77,7 @@ module InCommands =
     type TextRangesCommand =
         | FillWithChar of char
         | ToUppercase
-        | InvertCase
+        | ToLowerCase
         | TabsToSpaces
         | SpacesToTabs
         | RegexEscape

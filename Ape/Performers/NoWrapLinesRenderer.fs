@@ -150,7 +150,7 @@ type NoWrapLinesRenderer (
                 | ModifyingCommand  ( AlignSelectionAux _ )
                 | TextRangesCommand ( FillWithChar _      )
                 | TextRangesCommand ( ToUppercase         )
-                | TextRangesCommand ( InvertCase          )
+                | TextRangesCommand ( ToLowerCase         )
                 | TextRangesCommand ( TabsToSpaces        )
                 | TextRangesCommand ( RegexEscape         )
                 | TextRangesCommand ( Indent              ) -> (line, this.GetLineFirstChar line)

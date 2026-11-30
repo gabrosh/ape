@@ -226,7 +226,7 @@ p r  R               replace
 p    r{char}         fill with {char}
 
 p    ~               to uppercase
-p    <a-~>           invert case
+p    <a-~>           to lowercase
      @               tabs to spaces
      <a-@>           spaces to tabs
 p    <c-x>           regex escape

@@ -177,7 +177,7 @@ type Prompt (
             | Shift        InputKey.R           -> F , Some (ModifyingCommand    (Replace DefaultRegister))
 
             | NoModif      InputKey.Tilde       -> F , Some (TextRangesCommand   ToUppercase)
-            | Alt          InputKey.Tilde       -> F , Some (TextRangesCommand   InvertCase)
+            | Alt          InputKey.Tilde       -> F , Some (TextRangesCommand   ToLowerCase)
             | Ctrl         InputKey.X           -> F , Some (TextRangesCommand   RegexEscape)
 
             | NoModif      InputKey.Percent     -> F , Some (SelectionsCommand   SelectWholeBuffer)

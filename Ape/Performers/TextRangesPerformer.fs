@@ -59,7 +59,7 @@ type TextRangesPerformer (
             match command with
             | FillWithChar c -> this.FillWithChar c
             | ToUppercase    -> this.ToUppercase  ()
-            | InvertCase     -> this.InvertCase   ()
+            | ToLowerCase    -> this.ToLowerCase  ()
             | TabsToSpaces   -> this.TabsToSpaces ()
             | SpacesToTabs   -> this.SpacesToTabs ()
             | Indent         -> this.Indent       ()
@@ -78,12 +78,12 @@ type TextRangesPerformer (
 
         ,
 
-        // This is needed also for FillWithChar, ToUppercase and InvertCase
+        // This is needed also for FillWithChar, ToUppercase and ToLowerCase
         // as StartApplyingModifications in TextAreaTextRanges class, which clears
         // the selections' wanted columns, is called for all TextRanges commands.
         [SetHardWantedColumn; SetSoftWantedColumn]
 
-    // FillWithChar, ToUppercase, InvertCase, ...
+    // FillWithChar, ToUppercase, ToLowerCase, ...
 
     member private this.FillWithChar c =
         let first     = myTextRange.first
@@ -99,12 +99,12 @@ type TextRangesPerformer (
 
         this.TransformText first rightKept toUppercase
 
-    member private this.InvertCase () =
+    member private this.ToLowerCase () =
         let first     = myTextRange.first
         let last      = myTextRange.last
         let rightKept = myAccessor.GetNextChar last
 
-        this.TransformText first rightKept invertCase
+        this.TransformText first rightKept toLowerCase
 
     member private this.TabsToSpaces () =
         let first     = myTextRange.first

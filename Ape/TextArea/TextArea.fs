@@ -243,7 +243,7 @@ type TextArea (
             | NoModif      InputKey.Caret       -> F , Some (ModifyingCommand    AlignSelections)
 
             | NoModif      InputKey.Tilde       -> F , Some (TextRangesCommand   ToUppercase)
-            | Alt          InputKey.Tilde       -> F , Some (TextRangesCommand   InvertCase)
+            | Alt          InputKey.Tilde       -> F , Some (TextRangesCommand   ToLowerCase)
             | NoModif      InputKey.At          -> F , Some (TextRangesCommand   TabsToSpaces)
             | Alt          InputKey.At          -> F , Some (TextRangesCommand   SpacesToTabs)
             | Ctrl         InputKey.X           -> F , Some (TextRangesCommand   RegexEscape)

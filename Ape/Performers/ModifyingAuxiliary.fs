@@ -16,10 +16,8 @@ let private charToUppercase c =
 
 /// If given char is transformed, it returns (true, <new_char>),
 /// otherwise it returns (false, <original_char>).
-let private charInvertCase c =
-    if System.Char.IsLower c then
-        (true, System.Char.ToUpper c)
-    elif System.Char.IsUpper c then
+let private charToLowerCase c =
+    if System.Char.IsUpper c then
         (true, System.Char.ToLower c)
     else
         (false, c)
@@ -47,7 +45,7 @@ let private transformChars f (_line: int) from to_ (chars: Chars) =
         None
 
 let toUppercase    = transformChars charToUppercase
-let invertCase     = transformChars charInvertCase
+let toLowerCase    = transformChars charToLowerCase
 let fillWithChar c = transformChars (charChangeTo c)
 
 let private getCharColumn tabStop (chars: Chars) (char_: int) =

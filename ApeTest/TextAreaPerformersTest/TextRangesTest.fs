@@ -96,7 +96,7 @@ type TextRangesTest () =
             anchorLine, anchorChar, cursorLine, cursorChar
         ]
 
-    // ToUppercase, InvertCase -------------------------------------------------
+    // ToUppercase, ToLowerCase ------------------------------------------------
 
     [<TestCase( [|"Ab="|], [|"AB="|], [|0; 0; 0; 2|] )>]
     member _.ToUppercase start end_ chars =
@@ -111,15 +111,15 @@ type TextRangesTest () =
             anchorLine, anchorChar, cursorLine, cursorChar
         ]
 
-    [<TestCase( [|"Ab="|], [|"aB="|], [|0; 0; 0; 2|] )>]
-    member _.InvertCase start end_ chars =
+    [<TestCase( [|"Ab="|], [|"ab="|], [|0; 0; 0; 2|] )>]
+    member _.ToLowerCase start end_ chars =
         let anchorLine, anchorChar, cursorLine, cursorChar =
             toTuple4 chars
 
         init start [
             anchorLine, anchorChar, cursorLine, cursorChar
         ]
-        command InvertCase
+        command ToLowerCase
         assertLinesSelections end_ [
             anchorLine, anchorChar, cursorLine, cursorChar
         ]
