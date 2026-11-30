@@ -134,6 +134,9 @@ type ConsoleRenderer (
         let toRenderPromptCompletions = areasToRender.Contains ToRenderPromptCompletions
 
         if isPromptMode mode then
+            if toRenderText then
+                this.RenderText mode
+
             if message.IsSome then
                 this.RenderFirstStatusRowForMessage message            
             elif toRenderPromptCompletions then
