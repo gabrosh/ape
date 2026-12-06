@@ -293,9 +293,13 @@ type Prompt (
 
     member this.PK_History key =
         match key with
-        | NoModif InputKey.UpArrow   -> this.GoToPreviousInHistory ()
+        | NoModif InputKey.UpArrow   -> this.GoToPreviousInHistoryPart ()
                                         true
-        | NoModif InputKey.DownArrow -> this.GoToNextInHistory ()
+        | NoModif InputKey.DownArrow -> this.GoToNextInHistoryPart ()
+                                        true
+        | Ctrl    InputKey.UpArrow   -> this.GoToPreviousInHistory ()
+                                        true
+        | Ctrl    InputKey.DownArrow -> this.GoToNextInHistory ()
                                         true
         | _ -> false
 
@@ -335,32 +339,37 @@ type Prompt (
 
     // entering/leaving
 
-    member _.WhenEntering promptType =
+    member _.WhenEntering promptType bufferName =
         myExtraContextRef.Value <-
             makeExtraContext (getPromptModeLength promptType)
 
         myBuffer.LoadString ""
 
-        myHistory <-
+        let history, historyPart, completions =
             match promptType with
             | SearchPrompt _
             | ExtractPrompt
             | SelectPrompt
             | KeepPrompt
-            | DiscardPrompt -> myRegexHistory
-            | CommandPrompt -> myCommandHistory
+            | DiscardPrompt -> (myRegexHistory   , Some bufferName , Some myIdentCompletions  )
+            | CommandPrompt -> (myCommandHistory , None            , Some myCommandCompletions)
 
-        myCompletions <-
+        myHistory     <- history
+        myCompletions <- completions
+
+        myHistory.WhenEntering historyPart
+
+    member _.WhenLeaving promptType bufferName isEscape toOverwrite =
+        let historyPart =
             match promptType with
             | SearchPrompt _
             | ExtractPrompt
             | SelectPrompt
             | KeepPrompt
-            | DiscardPrompt -> Some myIdentCompletions
-            | CommandPrompt -> Some myCommandCompletions
+            | DiscardPrompt -> Some bufferName
+            | CommandPrompt -> None
 
-    member _.WhenLeaving toOverwrite =
-        myHistory.WhenLeaving myBuffer.Line toOverwrite
+        myHistory.WhenLeaving historyPart myBuffer.Line isEscape toOverwrite
 
     // history
 
@@ -369,6 +378,12 @@ type Prompt (
 
     member private this.GoToNextInHistory () =
         this.GoToInHistory myHistory.GetNext
+
+    member private this.GoToPreviousInHistoryPart () =
+        this.GoToInHistory myHistory.GetPreviousInPart
+
+    member private this.GoToNextInHistoryPart () =
+        this.GoToInHistory myHistory.GetNextInPart
 
     member private _.GoToInHistory getFun =
         match getFun () with

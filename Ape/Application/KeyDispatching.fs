@@ -134,9 +134,12 @@ let private selectedRegister count isUpper c =
 let private findChar count isExtending state =
     NormalMode (FindCharState (count, isExtending, state))
 
-let private enterPrompt (prompt: Prompt) promptType =
-    prompt.WhenEntering promptType
+let private enterPrompt (prompt: Prompt) (textArea: TextArea) promptType =
+    prompt.WhenEntering promptType textArea.BufferName
     PromptInsertMode (promptType, PromptInsertMainState)
+
+let private leavePrompt (prompt: Prompt) (textArea: TextArea) promptType isEscape toOverwrite =
+    prompt.WhenLeaving promptType textArea.BufferName isEscape toOverwrite
 
 let private promptSelectRegister promptType isUpper =
     PromptNormalMode (promptType, PromptRegisterState (ToSelectRegisterState isUpper))
@@ -160,31 +163,31 @@ let private dispatchNormalMain
     let result =
         match key with
         | NoModif     InputKey.Colon        -> areasToRender <- toRenderPrompt
-                                               NextMode (enterPrompt prompt CommandPrompt)
+                                               NextMode (enterPrompt prompt textArea CommandPrompt)
 
         | NoModif     InputKey.Slash        -> areasToRender <- toRenderPrompt
-                                               NextMode (enterPrompt prompt (SearchPrompt (true , false)))
+                                               NextMode (enterPrompt prompt textArea (SearchPrompt (true , false)))
 
         | Alt         InputKey.Slash        -> areasToRender <- toRenderPrompt
-                                               NextMode (enterPrompt prompt (SearchPrompt (false, false)))
+                                               NextMode (enterPrompt prompt textArea (SearchPrompt (false, false)))
 
         | NoModif     InputKey.Question     -> areasToRender <- toRenderPrompt
-                                               NextMode (enterPrompt prompt (SearchPrompt (true , true )))
+                                               NextMode (enterPrompt prompt textArea (SearchPrompt (true , true )))
 
         | Alt         InputKey.Question     -> areasToRender <- toRenderPrompt
-                                               NextMode (enterPrompt prompt (SearchPrompt (false, true )))
+                                               NextMode (enterPrompt prompt textArea (SearchPrompt (false, true )))
 
         | NoModif     InputKey.Backslash    -> areasToRender <- toRenderPrompt
-                                               NextMode (enterPrompt prompt ExtractPrompt)
+                                               NextMode (enterPrompt prompt textArea ExtractPrompt)
 
         | NoModif     InputKey.S            -> areasToRender <- toRenderPrompt
-                                               NextMode (enterPrompt prompt SelectPrompt)
+                                               NextMode (enterPrompt prompt textArea SelectPrompt )
 
         | Shift       InputKey.S            -> areasToRender <- toRenderPrompt
-                                               NextMode (enterPrompt prompt KeepPrompt)
+                                               NextMode (enterPrompt prompt textArea KeepPrompt   )
 
         | ShiftAlt    InputKey.S            -> areasToRender <- toRenderPrompt
-                                               NextMode (enterPrompt prompt DiscardPrompt)
+                                               NextMode (enterPrompt prompt textArea DiscardPrompt)
 
         | IsDigitNon0 digit                 -> NextMode (addCountDigit 0 digit)
 
@@ -423,13 +426,13 @@ let private dispatchPromptNormalMain
     let result =
         match key with
         | OptShift    InputKey.Escape s     -> areasToRender <- toRenderStatus
-                                               prompt.WhenLeaving s
+                                               leavePrompt prompt textArea promptType true s
                                                NextMode (NormalMode NormalMainState)
 
         | OptShift    InputKey.Enter s      -> areasToRender <- toRenderTextAndStatus
                                                let promptLine = charsToString prompt.Line
                                                let isCurrentFromHistory = prompt.IsCurrentFromHistory
-                                               prompt.WhenLeaving s
+                                               leavePrompt prompt textArea promptType false s
                                                let toExit =
                                                    executePrompt userMessages textArea registers promptType
                                                                  promptLine isCurrentFromHistory s
@@ -564,14 +567,14 @@ let private dispatchPromptInsertMain
 
         | OptShift     InputKey.Escape s    -> areasToRender <- toRenderStatus
                                                prompt.ClearCompletions ()
-                                               prompt.WhenLeaving s
+                                               leavePrompt prompt textArea promptType true s
                                                NextMode (NormalMode NormalMainState)
 
         | OptShift     InputKey.Enter s     -> areasToRender <- toRenderTextAndStatus
                                                let promptLine = charsToString prompt.Line
                                                let isCurrentFromHistory = prompt.IsCurrentFromHistory
                                                prompt.ClearCompletions ()
-                                               prompt.WhenLeaving s
+                                               leavePrompt prompt textArea promptType false s
                                                let toExit =
                                                    executePrompt userMessages textArea registers promptType
                                                                  promptLine isCurrentFromHistory s

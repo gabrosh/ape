@@ -301,7 +301,7 @@ Prompt area commands -----------------------------------------------------------
 Prompt Normal and Prompt Insert mode:
 
      <ret>           execute prompt
-                     if line is non-empty, it is stored into history
+                     if line is non-empty, it is added to the history
                      for search: if line is empty and it's not a history line,
                        current search is cleared
                      for extract: if line is empty and it's not a history line,
@@ -316,14 +316,20 @@ Prompt Normal and Prompt Insert mode:
                        re-extract is performed
 
      <esc>           leave prompt
-                     if line is non-empty, it is stored into history
+                     if line is non-empty and it's different from the current
+                       history line, it is added to history
+                     if line is non-empty and it's equal to the current
+                       history line, it is not added to history
 
      <s-esc>         leave prompt
                      if line is non-empty, current history line is updated
                      if line is empty, current history line is deleted
 
-     <up>            go to previous history line
-     <down>          go to next history line
+     <up>            go to previous line in current history part
+     <down>          go to next line in current history part
+
+     <c-up>          go to previous line in all history parts
+     <c-down>        go to next line in all history parts
 
 
 Prompt Insert mode:
