@@ -12,7 +12,7 @@ type HistoryItem = {
 let isItemGettable (historyPart: HistoryPart option) (itemParts: Set<HistoryPart>) =
     itemParts.Count = 0 || historyPart.IsNone ||
     (
-        historyPart.IsSome && Set.contains historyPart.Value itemParts
+        Set.contains historyPart.Value itemParts
     )
 
 let rec getPreviousRec (historyPart: HistoryPart option) (items: ResizeArray<HistoryItem>) index =
@@ -53,7 +53,15 @@ type PromptHistory () =
         myCurrent < myItems.Count
 
     // only for testing purposes
+
     member _.ItemLines = myItems |> Seq.map _.line
+
+    member _.ItemLinesWithPart (historyPart: HistoryPart) =
+        myItems
+        |> Seq.filter (
+            fun item -> Set.contains historyPart item.parts
+        )
+        |> Seq.map _.line
 
     // time of the last write to the history 
     member _.LastWriteTime = myLastWriteTime
