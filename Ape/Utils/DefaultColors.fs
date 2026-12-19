@@ -29,12 +29,12 @@ let darkScheme = {
 
     matches            = checkMatches [|
                          { fg = indWhite    ; bg = indMagenta    }
+                         { fg = indBlack    ; bg = indRed        }
                          { fg = indBlack    ; bg = indGreen      }
                          { fg = indBlack    ; bg = indBlue       }
-                         { fg = indBlack    ; bg = indRed        }
+                         { fg = indWhite    ; bg = indRed        }
                          { fg = indWhite    ; bg = indGreen      }
                          { fg = indWhite    ; bg = indBlue       }
-                         { fg = indWhite    ; bg = indRed        }
                          |]
 
     mainCursor         = { fg = indBlack    ; bg = indWhite      }
@@ -64,12 +64,12 @@ let lightScheme = {
 
     matches            = checkMatches [|
                          { fg = indWhite    ; bg = indMagenta    }
+                         { fg = indBlack    ; bg = indRed        }
                          { fg = indBlack    ; bg = indGreen      }
                          { fg = indBlack    ; bg = indBlue       }
-                         { fg = indBlack    ; bg = indRed        }
+                         { fg = indWhite    ; bg = indRed        }
                          { fg = indWhite    ; bg = indGreen      }
                          { fg = indWhite    ; bg = indBlue       }
-                         { fg = indWhite    ; bg = indRed        }
                          |]
 
     mainCursor         = { fg = indWhite    ; bg = indDarkGray   }
@@ -118,12 +118,12 @@ let rgbDarkScheme = {
 
     matches            = checkMatches [|
                          { fg = rgbWhite    ; bg = rgbMagenta    }
-                         { fg = rgbBlack    ; bg = rgbGreen      }
-                         { fg = rgbBlack    ; bg = rgbBlue       }
-                         { fg = rgbBlack    ; bg = rgbRed        }
-                         { fg = rgbWhite    ; bg = rgbGreen      }
-                         { fg = rgbWhite    ; bg = rgbBlue       }
-                         { fg = rgbWhite    ; bg = rgbRed        }
+                         { fg = rgbBlack    ; bg = indRed        }
+                         { fg = rgbBlack    ; bg = indGreen      }
+                         { fg = rgbBlack    ; bg = indBlue       }
+                         { fg = rgbWhite    ; bg = indRed        }
+                         { fg = rgbWhite    ; bg = indGreen      }
+                         { fg = rgbWhite    ; bg = indBlue       }
                          |]
 
     mainCursor         = { fg = rgbBlack    ; bg = rgbWhite      }
@@ -153,12 +153,12 @@ let rgbLightScheme = {
 
     matches            = checkMatches [|
                          { fg = rgbWhite    ; bg = rgbMagenta    }
-                         { fg = rgbBlack    ; bg = rgbGreen      }
-                         { fg = rgbBlack    ; bg = rgbBlue       }
-                         { fg = rgbBlack    ; bg = rgbRed        }
-                         { fg = rgbWhite    ; bg = rgbGreen      }
-                         { fg = rgbWhite    ; bg = rgbBlue       }
-                         { fg = rgbWhite    ; bg = rgbRed        }
+                         { fg = rgbBlack    ; bg = indRed        }
+                         { fg = rgbBlack    ; bg = indGreen      }
+                         { fg = rgbBlack    ; bg = indBlue       }
+                         { fg = rgbWhite    ; bg = indRed        }
+                         { fg = rgbWhite    ; bg = indGreen      }
+                         { fg = rgbWhite    ; bg = indBlue       }
                          |]
 
     mainCursor         = { fg = rgbWhite    ; bg = rgbDarkGray   }

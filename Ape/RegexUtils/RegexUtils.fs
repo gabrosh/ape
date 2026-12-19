@@ -36,10 +36,10 @@ let getColorIndex (s: string) =
         let setSize = ColorSchemes.coloredSetSize
 
         if   'a' <= c && c <= 'z' then
-            let indexInSet = int (c - 'a') % setSize
+            let indexInSet = (int (c - 'a') + 1) % setSize
             1 + 0 * setSize + indexInSet
         elif 'A' <= c && c <= 'Z' then
-            let indexInSet = int (c - 'A') % setSize
+            let indexInSet = (int (c - 'A') + 1) % setSize
             1 + 1 * setSize + indexInSet
         else
             invalidOp "Invalid group name"

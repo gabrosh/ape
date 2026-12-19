@@ -1,4 +1,4 @@
-Ape 0.26 - modal text editor
+Ape 0.27 - modal text editor
 
 
 Key specifications -------------------------------------------------------------

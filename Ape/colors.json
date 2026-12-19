@@ -8,12 +8,12 @@
       "selection":          { "fg": "white"   , "bg": "darkBlue"   },
       "matches": [
                             { "fg": "white"   , "bg": "magenta"    },
+                            { "fg": "black"   , "bg": "red"        },
                             { "fg": "black"   , "bg": "green"      },
                             { "fg": "black"   , "bg": "blue"       },
-                            { "fg": "black"   , "bg": "red"        },
+                            { "fg": "white"   , "bg": "red"        },
                             { "fg": "white"   , "bg": "green"      },
-                            { "fg": "white"   , "bg": "blue"       },
-                            { "fg": "white"   , "bg": "red"        }
+                            { "fg": "white"   , "bg": "blue"       }
       ],
       "mainCursor":         { "fg": "black"   , "bg": "white"      },
       "nonMainCursor":      { "fg": "black"   , "bg": "cyan"       },
@@ -38,12 +38,12 @@
       "selection":          { "fg": "black"   , "bg": "cyan"       },
       "matches": [
                             { "fg": "white"   , "bg": "magenta"    },
+                            { "fg": "black"   , "bg": "red"        },
                             { "fg": "black"   , "bg": "green"      },
                             { "fg": "black"   , "bg": "blue"       },
-                            { "fg": "black"   , "bg": "red"        },
+                            { "fg": "white"   , "bg": "red"        },
                             { "fg": "white"   , "bg": "green"      },
-                            { "fg": "white"   , "bg": "blue"       },
-                            { "fg": "white"   , "bg": "red"        }
+                            { "fg": "white"   , "bg": "blue"       }
       ],
       "mainCursor":         { "fg": "white"   , "bg": "darkGray"   },
       "nonMainCursor":      { "fg": "white"   , "bg": "blue"       },
@@ -68,12 +68,12 @@
       "selection":          { "fg": "#F2F2F2" , "bg": "#0037DA"    },
       "matches": [
                             { "fg": "#F2F2F2" , "bg": "#A000A0"    },
+                            { "fg": "#0C0C0C" , "bg": "#F06060"    },
                             { "fg": "#0C0C0C" , "bg": "#3AB03A"    },
                             { "fg": "#0C0C0C" , "bg": "#4080F0"    },
-                            { "fg": "#0C0C0C" , "bg": "#F06060"    },
+                            { "fg": "#F2F2F2" , "bg": "#F06060"    },
                             { "fg": "#F2F2F2" , "bg": "#3AB03A"    },
-                            { "fg": "#F2F2F2" , "bg": "#4080F0"    },
-                            { "fg": "#F2F2F2" , "bg": "#F06060"    }
+                            { "fg": "#F2F2F2" , "bg": "#4080F0"    }
       ],
       "mainCursor":         { "fg": "#0C0C0C" , "bg": "#F2F2F2"    },
       "nonMainCursor":      { "fg": "#0C0C0C" , "bg": "#61D6D6"    },
@@ -98,12 +98,12 @@
       "selection":          { "fg": "#0C0C0C" , "bg": "#61D6D6"    },
       "matches": [
                             { "fg": "#F2F2F2" , "bg": "#A000A0"    },
+                            { "fg": "#0C0C0C" , "bg": "#F06060"    },
                             { "fg": "#0C0C0C" , "bg": "#3AB03A"    },
                             { "fg": "#0C0C0C" , "bg": "#4080F0"    },
-                            { "fg": "#0C0C0C" , "bg": "#F06060"    },
+                            { "fg": "#F2F2F2" , "bg": "#F06060"    },
                             { "fg": "#F2F2F2" , "bg": "#3AB03A"    },
-                            { "fg": "#F2F2F2" , "bg": "#4080F0"    },
-                            { "fg": "#F2F2F2" , "bg": "#F06060"    }
+                            { "fg": "#F2F2F2" , "bg": "#4080F0"    }
       ],
       "mainCursor":         { "fg": "#F2F2F2" , "bg": "#343434"    },
       "nonMainCursor":      { "fg": "#F2F2F2" , "bg": "#4080F0"    },
