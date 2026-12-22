@@ -6,6 +6,7 @@ open Commands.InCommands
 open Common
 open Context
 open DataTypes
+open IMatchRanges
 open UserMessages
 open WrappedRef
 
@@ -21,11 +22,13 @@ let private castWrapLinesDepPerformer performer =
     performer :> ICommandsPerformer<WrapLinesDepCommand> ,
     performer :> IDisplayRenderer
 
-let private getWrapLinesDepInterfaces (contextRef: IWrappedRef<AreaContext>) lines =
+let private getWrapLinesDepInterfaces
+    (contextRef: IWrappedRef<AreaContext>) lines matchRanges =
+
     if contextRef.Value.wrapLines then
-        castWrapLinesDepPerformer (new WrapLinesPerformer   (contextRef, lines))
+        castWrapLinesDepPerformer (new WrapLinesPerformer   (contextRef, lines, matchRanges))
     else
-        castWrapLinesDepPerformer (new NoWrapLinesPerformer (contextRef, lines))
+        castWrapLinesDepPerformer (new NoWrapLinesPerformer (contextRef, lines, matchRanges))
 
 [<Sealed>]
 type TextAreaDispatcher (
@@ -36,15 +39,15 @@ type TextAreaDispatcher (
     inSelections:    Selections.Selections,
     inSelsRegisters: SelectionsRegisters.SelectionsRegisters,
     inWantedColumns: Helpers.WantedColumns,
-    inMatchRanges:   IMatchRanges.IMatchRanges,
+    myMatchRanges:   IMatchRanges,
     inUndoProvider:  UndoProvider.UndoProvider
 ) =
     let myAreaContextRef = WrappedRef (
-        makeTextAreaContext myContextRef.Value myLines
+        makeTextAreaContext myContextRef.Value (myMatchRanges.GetHighestOrigLine ())
     )
 
     let myCommonPerformer = new CommonPerformer (
-        myAreaContextRef, inUserMessages, myLines, inMatchRanges
+        myAreaContextRef, inUserMessages, myLines, myMatchRanges
     )
     let myModifyingPerformer = new ModifyingPerformer (
         myAreaContextRef, myLines, inRegisters
@@ -61,13 +64,15 @@ type TextAreaDispatcher (
 
     // Both fields hold reference to the same object.
     let mutable myWrapLinesDepPerformer, myDisplayRenderer =
-        getWrapLinesDepInterfaces myAreaContextRef myLines
+        getWrapLinesDepInterfaces myAreaContextRef myLines myMatchRanges
 
     let handleContextChanged () =
         (myWrapLinesDepPerformer :?> IDisposable).Dispose ()
         myAreaContextRef.Value <-
-            makeTextAreaContext myContextRef.Value myLines
-        let a, b = getWrapLinesDepInterfaces myAreaContextRef myLines
+            makeTextAreaContext myContextRef.Value (myMatchRanges.GetHighestOrigLine ())
+        let a, b =
+            getWrapLinesDepInterfaces myAreaContextRef myLines myMatchRanges
+
         myWrapLinesDepPerformer <- a
         myDisplayRenderer       <- b
 
@@ -106,9 +111,11 @@ type TextAreaDispatcher (
             invalidOp ""
 
     member _.ApplyChangedLinesCountIfNeeded () =
-        if myAreaContextRef.Value.linesCount <> myLines.Count then
+        let lastLineNumber = myMatchRanges.GetHighestOrigLine ()
+
+        if myAreaContextRef.Value.lastLineNumber <> lastLineNumber then
             myAreaContextRef.Value <-
-                makeTextAreaContext myContextRef.Value myLines
+                makeTextAreaContext myContextRef.Value lastLineNumber
             
     // IDisposable
 

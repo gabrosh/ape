@@ -68,7 +68,7 @@ type MatchRangesExtract (
     let myExtractStates = ExtractStates_Default inSearchStates
 
     /// Translates index in myLinesExtract to index in myLines.
-    let myLineExtractToLine = ResizeArray<int> ()
+    let myLineNumbers = ResizeArray<int> ()
 
     do
         thisCtor.Update ()
@@ -138,6 +138,15 @@ type MatchRangesExtract (
             
             this.SearchAuxIfNotCleared (fst activeStates  ) myLinesExtract
             this.SearchAuxIfNotCleared (fst inactiveStates) myLinesExtract
+
+    override this.ToOrigLine line =
+        this.LineExtractToLine line
+
+    override this.FromOrigLine line =
+        this.LineToLineExtract line
+
+    override this.GetHighestOrigLine () =
+        this.LineExtractToLine (myLinesExtract.Count - 1)
 
     // extract
 
@@ -242,7 +251,7 @@ type MatchRangesExtract (
 
     member private this.UpdateForSomeMatches () =
         myLinesExtract.Clear ()
-        myLineExtractToLine.Clear ()
+        myLineNumbers.Clear ()
 
         let matchRanges = this.GetAllFromAllGroups ()
 
@@ -253,13 +262,13 @@ type MatchRangesExtract (
             match lineClass with
             | LineMatch _ ->
                 myLinesExtract.Add chars
-                myLineExtractToLine.Add line
+                myLineNumbers.Add line
             | LineOther   ->
                 ()
 
     member private this.UpdateForNoMatches () =
         myLinesExtract.Clear ()
-        myLineExtractToLine.Clear ()
+        myLineNumbers.Clear ()
 
         myLinesExtract.AddLines myLines
 
@@ -290,13 +299,13 @@ type MatchRangesExtract (
         }
 
     member _.LineExtractToLine line =
-        if myLineExtractToLine.Count <> 0 then
-            myLineExtractToLine[line]
+        if myLineNumbers.Count <> 0 then
+            myLineNumbers[line]
         else
             line
 
     member _.LineToLineExtract line =
-        if myLineExtractToLine.Count <> 0 then
-            lineToExtractLine myLineExtractToLine line
+        if myLineNumbers.Count <> 0 then
+            lineToExtractLine myLineNumbers line
         else
             line

@@ -54,7 +54,7 @@ type ExtraContext = {
 }
 
 type AreaContext = {
-    linesCount:          int
+    lastLineNumber:      int
     lineNumbersWidth:    int
     textWidth:           int
     areaHeight:          int
@@ -148,9 +148,9 @@ let makeExtraContext (modeLength: int) =
         modeLength = modeLength
     }
 
-let makeTextAreaContext (mainContext: MainContext) (lines: Lines) =
+let makeTextAreaContext (mainContext: MainContext) (lastLineNumber: int) =
     let lineNumbersWidth =
-        getLineNumbersWidth mainContext.showLineNumbers lines.Count
+        getLineNumbersWidth mainContext.showLineNumbers (posToUserPos lastLineNumber)
 
     let textWidth  = mainContext.windowWidth - lineNumbersWidth
     let areaHeight = mainContext.textAreaHeight
@@ -159,7 +159,7 @@ let makeTextAreaContext (mainContext: MainContext) (lines: Lines) =
     let maxScrollOffsetColumns = (textWidth  - 1) / 2
 
     {
-        linesCount          = lines.Count
+        lastLineNumber      = lastLineNumber
         lineNumbersWidth    = lineNumbersWidth
         textWidth           = textWidth
         areaHeight          = areaHeight
@@ -183,7 +183,7 @@ let makePromptContext (mainContext: MainContext) (extraContext: ExtraContext) =
     let maxScrollOffsetColumns = (textWidth  - 1) / 2
 
     {
-        linesCount          = 1
+        lastLineNumber      = 0
         lineNumbersWidth    = 0
         textWidth           = textWidth
         areaHeight          = areaHeight

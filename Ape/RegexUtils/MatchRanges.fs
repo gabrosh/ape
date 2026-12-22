@@ -249,6 +249,27 @@ type MatchRanges (
     override this.ClearSearch () =
         this.ClearSearchNormal mySearchStates.ActiveState
 
+    /// Returns original line index for the given line index.
+    abstract member ToOrigLine:
+        int -> int
+
+    override this.ToOrigLine line =
+        line
+
+    /// Returns line index for the given original line index.
+    abstract member FromOrigLine:
+        int -> int
+
+    override this.FromOrigLine line =
+        line
+
+    /// Returns the highest original line index.
+    abstract member GetHighestOrigLine:
+        unit -> int
+
+    override this.GetHighestOrigLine () =
+        myLines.Count - 1
+
     // IMatchRanges
 
     interface IMatchRanges with
@@ -261,3 +282,12 @@ type MatchRanges (
 
         member this.GetAllFromMainGroup () =
             this.GetAllFromMainGroup ()
+
+        member this.ToOrigLine line =
+            this.ToOrigLine line
+
+        member this.FromOrigLine line =
+            this.FromOrigLine line
+
+        member this.GetHighestOrigLine () =
+            this.GetHighestOrigLine ()

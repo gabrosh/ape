@@ -8,6 +8,7 @@ open Commands.InCommands
 open Common
 open Context
 open DataTypes
+open IMatchRanges
 open Position
 open Selection
 open TextRange
@@ -27,7 +28,7 @@ type CommonPerformer (
     myContextRef:   IWrappedRef<AreaContext>,
     myUserMessages: UserMessages,
     myLines:        Lines,
-    myMatchRanges:  IMatchRanges.IMatchRanges
+    myMatchRanges:  IMatchRanges
 ) =
     let mutable myContext = myContextRef.Value
     let handleContextChanged () = myContext <- myContextRef.Value

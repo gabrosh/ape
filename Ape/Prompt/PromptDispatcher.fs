@@ -6,6 +6,7 @@ open Commands.InCommands
 open Common
 open Context
 open DataTypes
+open IMatchRanges
 open UserMessages
 open WrappedRef
 
@@ -21,11 +22,13 @@ let private castWrapLinesDepPerformer performer =
     performer :> ICommandsPerformer<WrapLinesDepCommand> ,
     performer :> IDisplayRenderer
 
-let private getWrapLinesDepInterfaces (contextRef: IWrappedRef<AreaContext>) lines =
+let private getWrapLinesDepInterfaces
+    (contextRef: IWrappedRef<AreaContext>) lines matchRanges =
+
     if contextRef.Value.wrapLines then
-        castWrapLinesDepPerformer (new WrapLinesPerformer   (contextRef, lines))
+        castWrapLinesDepPerformer (new WrapLinesPerformer   (contextRef, lines, matchRanges))
     else
-        castWrapLinesDepPerformer (new NoWrapLinesPerformer (contextRef, lines))
+        castWrapLinesDepPerformer (new NoWrapLinesPerformer (contextRef, lines, matchRanges))
 
 [<Sealed>]
 type PromptDispatcher (
@@ -37,7 +40,7 @@ type PromptDispatcher (
     inSelections:      Selections.Selections,
     inSelsRegisters:   SelectionsRegisters.SelectionsRegisters,
     inWantedColumns:   Helpers.WantedColumns,
-    inMatchRanges:     IMatchRanges.IMatchRanges,
+    myMatchRanges:     IMatchRanges,
     inUndoProvider:    UndoProvider.UndoProvider
 ) =
     let myAreaContextRef = WrappedRef (
@@ -45,7 +48,7 @@ type PromptDispatcher (
     )
 
     let myCommonPerformer = new CommonPerformer (
-        myAreaContextRef, inUserMessages, myLines, inMatchRanges
+        myAreaContextRef, inUserMessages, myLines, myMatchRanges
     )
     let myModifyingPerformer = new ModifyingPerformer (
         myAreaContextRef, myLines, inRegisters
@@ -62,13 +65,13 @@ type PromptDispatcher (
 
     // Both fields hold reference to the same object.
     let mutable myWrapLinesDepPerformer, myDisplayRenderer =
-        getWrapLinesDepInterfaces myAreaContextRef myLines
+        getWrapLinesDepInterfaces myAreaContextRef myLines myMatchRanges
 
     let handleContextChanged () =
         (myWrapLinesDepPerformer :?> IDisposable).Dispose ()
         myAreaContextRef.Value <-
             makePromptContext myContextRef.Value myExtraContextRef.Value
-        let a, b = getWrapLinesDepInterfaces myAreaContextRef myLines
+        let a, b = getWrapLinesDepInterfaces myAreaContextRef myLines myMatchRanges
         myWrapLinesDepPerformer <- a
         myDisplayRenderer       <- b
 

@@ -10,6 +10,7 @@ open Commands.OutCommands
 open Common
 open Context
 open DataTypes
+open IMatchRanges
 open Position
 open PositionClassifier
 open Selection
@@ -114,8 +115,9 @@ type private DisplayPosToken (inTop: ITextRange) =
                     textRange
 
 type WrapLinesRenderer (
-    myContextRef: IWrappedRef<AreaContext>,
-    myLines:      Lines
+    myContextRef:  IWrappedRef<AreaContext>,
+    myLines:       Lines,
+    myMatchRanges: IMatchRanges
 ) as this_ =
     let mutable myContext = myContextRef.Value
     let mutable myLineRowsAfterEOF = getLineRowsAfterEOF myContext
@@ -288,7 +290,7 @@ type WrapLinesRenderer (
 
         let displayRows = ResizeArray ()
 
-        let normalColors     = getNormalColors myContext myLines.Count line
+        let normalColors     = getNormalColors myContext line myLines.Count
         let lineNumberColors = myContext.colorScheme.lineNumber
         let selectionColors  = myContext.colorScheme.selection
         let matchesColors    = myContext.colorScheme.matches
@@ -300,7 +302,8 @@ type WrapLinesRenderer (
 
             let lineNumberString =
                 if i = 0 && firstRow = 0 && line < myLines.Count then
-                    getLineNumberString myContext line
+                    let line' = myMatchRanges.ToOrigLine line
+                    getLineNumberString myContext line'
                 else
                     getLineNumberFillString myContext
 

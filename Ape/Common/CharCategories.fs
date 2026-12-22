@@ -167,7 +167,7 @@ let getCharToDisplay cOpt =
     | NoChar                        -> charAfterEOL
 
 /// Returns colors for normal characters of line in or after linesCount.
-let getNormalColors (context: AreaContext) linesCount line =
+let getNormalColors (context: AreaContext) line linesCount =
     if line < linesCount then
         context.colorScheme.normal
     else

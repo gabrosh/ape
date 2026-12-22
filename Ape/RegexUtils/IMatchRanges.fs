@@ -15,3 +15,16 @@ type IMatchRanges =
     abstract member GetAllFromMainGroup:
         unit
      -> TextRanges
+
+    abstract member ToOrigLine:
+        int
+     -> int
+
+    abstract member FromOrigLine:
+        int
+     -> int
+
+    abstract member GetHighestOrigLine:
+        unit
+     -> int
+

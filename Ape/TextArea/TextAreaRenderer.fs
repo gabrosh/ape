@@ -1,12 +1,13 @@
 ﻿module TextAreaRenderer
 
 open DataTypes
+open IMatchRanges
 open PositionClassifier
 
 type TextAreaRenderer (
     myLines:       Lines,
     mySelections:  Selections.Selections,
-    myMatchRanges: IMatchRanges.IMatchRanges,
+    myMatchRanges: IMatchRanges,
     myDispatcher:  TextAreaDispatcher.TextAreaDispatcher
 ) =
     member private _.MainLine = mySelections.Main.Cursor.line
@@ -40,7 +41,7 @@ type TextAreaRenderer (
 
         {
             selectionsCount = mySelections.Count
-            line            = this.MainLine
+            line            = myMatchRanges.ToOrigLine this.MainLine
             char_           = this.MainChar
             firstColumn     = firstColumn
             columnsCount    = columnsCount

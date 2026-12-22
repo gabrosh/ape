@@ -2,13 +2,14 @@
 
 open Commands.InCommands
 open Common
+open IMatchRanges
 open Position
 
 type TextAreaBasic (
     inBasicState:    BasicState,
     mySelections:    Selections.Selections,
     myWantedColumns: Helpers.WantedColumns,
-    myMatchRanges:   IMatchRanges.IMatchRanges,
+    myMatchRanges:   IMatchRanges,
     myDispatcher:    TextAreaDispatcher.TextAreaDispatcher
 ) =
     inherit TextAreaDelegator (inBasicState)

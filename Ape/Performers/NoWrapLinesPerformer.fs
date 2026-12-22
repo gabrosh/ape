@@ -4,6 +4,7 @@ open Commands.InCommands
 open Common
 open Context
 open DataTypes
+open IMatchRanges
 open WrappedRef
 
 open NoWrapLinesBuilder
@@ -20,10 +21,11 @@ type private DisplayPos = {
 /// to be performed.
 
 type NoWrapLinesPerformer (
-    myContextRef: IWrappedRef<AreaContext>,
-    myLines:      Lines
+    myContextRef:  IWrappedRef<AreaContext>,
+    myLines:       Lines,
+    myMatchRanges: IMatchRanges
 ) =
-    inherit NoWrapLinesRenderer (myContextRef, myLines)
+    inherit NoWrapLinesRenderer (myContextRef, myLines, myMatchRanges)
 
     let mutable myContext = myContextRef.Value
     let handleContextChanged () = myContext <- myContextRef.Value
@@ -173,7 +175,8 @@ type NoWrapLinesPerformer (
     // CursorHardToLine
 
     member private this.CursorHardToLine line =
-        myLine <- min this.LastLine (max 0 line)
+        let line' = myMatchRanges.FromOrigLine line
+        myLine <- min this.LastLine (max 0 line')
         let lineChars = this.GetCursorLineChars ()
         this.ApplyWantedColumn lineChars
 

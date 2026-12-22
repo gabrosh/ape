@@ -5,6 +5,7 @@ open BinarySearch
 open Common
 open Context
 open DataTypes
+open IMatchRanges
 open WrappedRef
 
 open WrapLinesBuilder
@@ -51,10 +52,11 @@ let private compareRowFieldTo row a =
 /// to be performed.
 
 type WrapLinesPerformer (
-    myContextRef: IWrappedRef<AreaContext>,
-    myLines:      Lines
+    myContextRef:  IWrappedRef<AreaContext>,
+    myLines:       Lines,
+    myMatchRanges: IMatchRanges
 ) =
-    inherit WrapLinesRenderer (myContextRef, myLines)
+    inherit WrapLinesRenderer (myContextRef, myLines, myMatchRanges)
 
     let mutable myContext = myContextRef.Value
     let handleContextChanged () = myContext <- myContextRef.Value
@@ -268,7 +270,8 @@ type WrapLinesPerformer (
     // CursorHardToLine
 
     member private this.CursorHardToLine line =
-        myLine <- min this.LastLine (max 0 line)
+        let line' = myMatchRanges.FromOrigLine line
+        myLine <- min this.LastLine (max 0 line')
         let lineChars = this.GetCursorLineChars ()
         this.ApplyHardWantedColumn lineChars
 

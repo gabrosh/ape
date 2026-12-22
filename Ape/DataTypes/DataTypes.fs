@@ -57,9 +57,9 @@ let trimLastEmptyLine (lines: Lines) =
         lines
 
 /// Returns width of the "line numbers" text area column.
-let getLineNumbersWidth (showLineNumbers: bool) (linesCount: int) =
+let getLineNumbersWidth (showLineNumbers: bool) (lastLineLumber: int) =
     if showLineNumbers then
-        (Utils.getDecimalWidth (uint64 linesCount)) + 1
+        (Utils.getDecimalWidth (uint64 lastLineLumber)) + 1
     else
         0
 
