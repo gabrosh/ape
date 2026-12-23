@@ -7,7 +7,7 @@ open System
 let charSpace = ' '
 let charTab   = '\t'
 
-// Returns true if char c can be displayed directly.
+/// Returns true if char c can be displayed directly.
 let canBeDisplayed c =
     not (System.Char.IsControl c)
 
@@ -32,16 +32,16 @@ let toTimestampString (dateTime: DateTime) =
         "{0:yyyy-MM-dd HH:mm:ss.fff} ", dateTime
     )
 
-/// Returns decimal width of given number.
-let getDecimalWidth (a: uint64) =
-    if a = 0UL then
+/// Returns decimal width of given number (ignoring the sign).
+let getDecimalWidth (a: int) =
+    if a = 0 then
         1
     else
         let mutable m = a
         let mutable n = 0
 
-        while m <> 0UL do
+        while m <> 0 do
             n <- n + 1
-            m <- m / 10UL
+            m <- m / 10
 
         n

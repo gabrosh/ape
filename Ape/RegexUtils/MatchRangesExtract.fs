@@ -145,7 +145,7 @@ type MatchRangesExtract (
     override this.FromOrigLine line =
         this.LineToLineExtract line
 
-    override this.GetHighestOrigLine () =
+    override this.GetOrigLastLine () =
         this.LineExtractToLine (myLinesExtract.Count - 1)
 
     // extract

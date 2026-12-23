@@ -19,6 +19,7 @@ type SettingsContext = {
     recursionLimit:      int
     wrapLines:           bool
     wrapAtWord:          bool
+    indicateLineStarts:  bool
     showLineNumbers:     bool
     tabStop:             int
     tabBySpaces:         bool
@@ -42,6 +43,7 @@ type MainContext = {
     recursionLimit:      int
     wrapLines:           bool
     wrapAtWord:          bool
+    indicateLineStarts:  bool
     showLineNumbers:     bool
     tabStop:             int
     tabBySpaces:         bool
@@ -54,7 +56,7 @@ type ExtraContext = {
 }
 
 type AreaContext = {
-    lastLineNumber:      int
+    lastLine:            int
     lineNumbersWidth:    int
     textWidth:           int
     areaHeight:          int
@@ -62,6 +64,7 @@ type AreaContext = {
     colorScheme:         ColorSchemes.Scheme
     wrapLines:           bool
     wrapAtWord:          bool
+    indicateLineStarts:  bool
     showLineNumbers:     bool
     tabStop:             int
     tabBySpaces:         bool
@@ -98,20 +101,21 @@ let makeConsoleContext windowSize =
 
 let private makeSettingsContext (settings: Settings) =
     {
-        colorScheme      = getValueString settings Name.colorScheme |> getColorScheme
-        keySequenceSleep = getValueInt    settings Name.keySequenceSleep
-        readOnly         = getValueBool   settings Name.readOnly
-        reloadAsLogFile  = getValueBool   settings Name.reloadAsLogFile
-        maxSavedUndos    = getValueInt    settings Name.maxSavedUndos
-        reSearchMatching = getValueBool   settings Name.reSearchMatching
-        recursionLimit   = getValueInt    settings Name.recursionLimit
-        wrapLines        = getValueBool   settings Name.wrapLines
-        wrapAtWord       = getValueBool   settings Name.wrapAtWord
-        showLineNumbers  = getValueBool   settings Name.showLineNumbers
-        tabStop          = getValueInt    settings Name.tabStop
-        tabBySpaces      = getValueBool   settings Name.tabBySpaces
-        scrollOffset     = getValueInt    settings Name.scrollOffset
-        cursorBeforeEol  = getValueBool   settings Name.cursorBeforeEol
+        colorScheme        = getValueString settings Name.colorScheme |> getColorScheme
+        keySequenceSleep   = getValueInt    settings Name.keySequenceSleep
+        readOnly           = getValueBool   settings Name.readOnly
+        reloadAsLogFile    = getValueBool   settings Name.reloadAsLogFile
+        maxSavedUndos      = getValueInt    settings Name.maxSavedUndos
+        reSearchMatching   = getValueBool   settings Name.reSearchMatching
+        recursionLimit     = getValueInt    settings Name.recursionLimit
+        wrapLines          = getValueBool   settings Name.wrapLines
+        wrapAtWord         = getValueBool   settings Name.wrapAtWord
+        indicateLineStarts = getValueBool   settings Name.indicateLineStarts
+        showLineNumbers    = getValueBool   settings Name.showLineNumbers
+        tabStop            = getValueInt    settings Name.tabStop
+        tabBySpaces        = getValueBool   settings Name.tabBySpaces
+        scrollOffset       = getValueInt    settings Name.scrollOffset
+        cursorBeforeEol    = getValueBool   settings Name.cursorBeforeEol
     }
 
 let makeMainContext (consoleContext: ConsoleContext) (settings: Settings) =
@@ -121,26 +125,27 @@ let makeMainContext (consoleContext: ConsoleContext) (settings: Settings) =
     let settingsContext = makeSettingsContext settings
 
     {
-        windowWidth      = windowWidth
-        textAreaHeight   = windowHeight - 2
-        statusAreaRow    = windowHeight - 2
-        completionsRow   = windowHeight - 2
-        promptRow        = windowHeight - 1
+        windowWidth        = windowWidth
+        textAreaHeight     = windowHeight - 2
+        statusAreaRow      = windowHeight - 2
+        completionsRow     = windowHeight - 2
+        promptRow          = windowHeight - 1
 
-        colorScheme      = settingsContext.colorScheme
-        keySequenceSleep = settingsContext.keySequenceSleep
-        readOnly         = settingsContext.readOnly
-        reloadAsLogFile  = settingsContext.reloadAsLogFile
-        maxSavedUndos    = settingsContext.maxSavedUndos
-        reSearchMatching = settingsContext.reSearchMatching
-        recursionLimit   = settingsContext.recursionLimit
-        wrapLines        = settingsContext.wrapLines
-        wrapAtWord       = settingsContext.wrapAtWord
-        showLineNumbers  = settingsContext.showLineNumbers
-        tabStop          = settingsContext.tabStop
-        tabBySpaces      = settingsContext.tabBySpaces
-        scrollOffset     = settingsContext.scrollOffset
-        cursorBeforeEol  = settingsContext.cursorBeforeEol
+        colorScheme        = settingsContext.colorScheme
+        keySequenceSleep   = settingsContext.keySequenceSleep
+        readOnly           = settingsContext.readOnly
+        reloadAsLogFile    = settingsContext.reloadAsLogFile
+        maxSavedUndos      = settingsContext.maxSavedUndos
+        reSearchMatching   = settingsContext.reSearchMatching
+        recursionLimit     = settingsContext.recursionLimit
+        wrapLines          = settingsContext.wrapLines
+        wrapAtWord         = settingsContext.wrapAtWord
+        indicateLineStarts = settingsContext.indicateLineStarts
+        showLineNumbers    = settingsContext.showLineNumbers
+        tabStop            = settingsContext.tabStop
+        tabBySpaces        = settingsContext.tabBySpaces
+        scrollOffset       = settingsContext.scrollOffset
+        cursorBeforeEol    = settingsContext.cursorBeforeEol
     }
 
 let makeExtraContext (modeLength: int) =
@@ -148,9 +153,13 @@ let makeExtraContext (modeLength: int) =
         modeLength = modeLength
     }
 
-let makeTextAreaContext (mainContext: MainContext) (lastLineNumber: int) =
-    let lineNumbersWidth =
-        getLineNumbersWidth mainContext.showLineNumbers (posToUserPos lastLineNumber)
+let private getLineNumbersWidth (context: MainContext) (lastLine: int) =
+    getLineNumbersWidthAux
+        context.showLineNumbers context.wrapLines context.indicateLineStarts
+        lastLine
+
+let makeTextAreaContext (mainContext: MainContext) (lastLine: int) =
+    let lineNumbersWidth = getLineNumbersWidth mainContext lastLine
 
     let textWidth  = mainContext.windowWidth - lineNumbersWidth
     let areaHeight = mainContext.textAreaHeight
@@ -159,7 +168,7 @@ let makeTextAreaContext (mainContext: MainContext) (lastLineNumber: int) =
     let maxScrollOffsetColumns = (textWidth  - 1) / 2
 
     {
-        lastLineNumber      = lastLineNumber
+        lastLine            = lastLine
         lineNumbersWidth    = lineNumbersWidth
         textWidth           = textWidth
         areaHeight          = areaHeight
@@ -167,6 +176,7 @@ let makeTextAreaContext (mainContext: MainContext) (lastLineNumber: int) =
         colorScheme         = mainContext.colorScheme
         wrapLines           = mainContext.wrapLines
         wrapAtWord          = mainContext.wrapAtWord
+        indicateLineStarts  = mainContext.indicateLineStarts
         showLineNumbers     = mainContext.showLineNumbers
         tabStop             = mainContext.tabStop
         tabBySpaces         = mainContext.tabBySpaces
@@ -183,7 +193,7 @@ let makePromptContext (mainContext: MainContext) (extraContext: ExtraContext) =
     let maxScrollOffsetColumns = (textWidth  - 1) / 2
 
     {
-        lastLineNumber      = 0
+        lastLine            = 0
         lineNumbersWidth    = 0
         textWidth           = textWidth
         areaHeight          = areaHeight
@@ -191,6 +201,7 @@ let makePromptContext (mainContext: MainContext) (extraContext: ExtraContext) =
         colorScheme         = mainContext.colorScheme
         wrapLines           = false
         wrapAtWord          = false
+        indicateLineStarts  = false
         showLineNumbers     = false
         tabStop             = mainContext.tabStop
         tabBySpaces         = mainContext.tabBySpaces

@@ -56,12 +56,36 @@ let trimLastEmptyLine (lines: Lines) =
     else
         lines
 
-/// Returns width of the "line numbers" text area column.
-let getLineNumbersWidth (showLineNumbers: bool) (lastLineLumber: int) =
+/// Returns width of the "line numbers" column of the text area.
+let getLineNumbersWidthAux
+    showLineNumbers wrapLines indicateLineStarts
+    (lastLine: int) =
+
     if showLineNumbers then
-        (Utils.getDecimalWidth (uint64 lastLineLumber)) + 1
+        let lineNumber = posToUserPos lastLine
+        (Utils.getDecimalWidth lineNumber) + 1
+    elif wrapLines && indicateLineStarts then
+        1 + 1
     else
         0
+
+/// Returns string for the "line number" column of the text area.
+let getLineNumberStringAux
+    showLineNumbers wrapLines indicateLineStarts
+    (lineNumbersWidth: int) (line: int) =
+
+    if showLineNumbers then
+        let lineNumber = posToUserPos line
+        let s = lineNumber.ToString () + " "
+        s.PadLeft lineNumbersWidth
+    elif wrapLines && indicateLineStarts then
+        "│ "
+    else
+        ""
+
+/// Returns filling string for the "line number" column of the text area.
+let getLineNumberFillStringAux (lineNumbersWidth: int) =
+    "".PadLeft lineNumbersWidth
 
 [<Struct>]
 type CharOption =

@@ -43,7 +43,7 @@ type TextAreaDispatcher (
     inUndoProvider:  UndoProvider.UndoProvider
 ) =
     let myAreaContextRef = WrappedRef (
-        makeTextAreaContext myContextRef.Value (myMatchRanges.GetHighestOrigLine ())
+        makeTextAreaContext myContextRef.Value (myMatchRanges.GetOrigLastLine ())
     )
 
     let myCommonPerformer = new CommonPerformer (
@@ -69,7 +69,7 @@ type TextAreaDispatcher (
     let handleContextChanged () =
         (myWrapLinesDepPerformer :?> IDisposable).Dispose ()
         myAreaContextRef.Value <-
-            makeTextAreaContext myContextRef.Value (myMatchRanges.GetHighestOrigLine ())
+            makeTextAreaContext myContextRef.Value (myMatchRanges.GetOrigLastLine ())
         let a, b =
             getWrapLinesDepInterfaces myAreaContextRef myLines myMatchRanges
 
@@ -111,11 +111,11 @@ type TextAreaDispatcher (
             invalidOp ""
 
     member _.ApplyChangedLinesCountIfNeeded () =
-        let lastLineNumber = myMatchRanges.GetHighestOrigLine ()
+        let lastLine = myMatchRanges.GetOrigLastLine ()
 
-        if myAreaContextRef.Value.lastLineNumber <> lastLineNumber then
+        if myAreaContextRef.Value.lastLine <> lastLine then
             myAreaContextRef.Value <-
-                makeTextAreaContext myContextRef.Value lastLineNumber
+                makeTextAreaContext myContextRef.Value lastLine
             
     // IDisposable
 

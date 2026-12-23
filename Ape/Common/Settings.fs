@@ -36,26 +36,27 @@ let parseScope (s: string) =
     | _               -> Error $"Invalid setting's scope: '{s}'"
 
 type Name =
-    | colorScheme      = 1
-    | useKittyKeys     = 2
-    | keySequenceSleep = 3
-    | clipboardType    = 4
-    | encoding         = 5
-    | strictEncoding   = 6
-    | fileFormat       = 7
-    | newLineAtEof     = 8
-    | readOnly         = 9
-    | reloadAsLogFile  = 10
-    | maxSavedUndos    = 11
-    | reSearchMatching = 12
-    | recursionLimit   = 13
-    | wrapLines        = 14
-    | wrapAtWord       = 15
-    | showLineNumbers  = 16
-    | tabStop          = 17
-    | tabBySpaces      = 18
-    | scrollOffset     = 19
-    | cursorBeforeEol  = 20
+    | colorScheme        = 1
+    | useKittyKeys       = 2
+    | keySequenceSleep   = 3
+    | clipboardType      = 4
+    | encoding           = 5
+    | strictEncoding     = 6
+    | fileFormat         = 7
+    | newLineAtEof       = 8
+    | readOnly           = 9
+    | reloadAsLogFile    = 10
+    | maxSavedUndos      = 11
+    | reSearchMatching   = 12
+    | recursionLimit     = 13
+    | wrapLines          = 14
+    | wrapAtWord         = 15
+    | indicateLineStarts = 16
+    | showLineNumbers    = 17
+    | tabStop            = 18
+    | tabBySpaces        = 19
+    | scrollOffset       = 20
+    | cursorBeforeEol    = 21
 
 let nameToString (name: Name) =
     name.ToString ()
@@ -87,6 +88,7 @@ let parseName (s: string) =
         | "rl"  -> Ok Name.recursionLimit
         | "wl"  -> Ok Name.wrapLines
         | "waw" -> Ok Name.wrapAtWord
+        | "ils" -> Ok Name.indicateLineStarts
         | "sln" -> Ok Name.showLineNumbers
         | "ts"  -> Ok Name.tabStop
         | "tbs" -> Ok Name.tabBySpaces
@@ -161,23 +163,24 @@ let specsMap =
             isValid  = isInSet FileUtils.encodingsSet
         )
 
-        Name.useKittyKeys     , Bools          ( default_ = true  , isValid = all            )
-        Name.keySequenceSleep , Ints           ( default_ = 0     , isValid = isEqOrGt  0    )
-        Name.strictEncoding   , Bools          ( default_ = true  , isValid = all            )
-        Name.fileFormat       , FileFormats    ( default_ = FUDFF , isValid = all            )
-        Name.newLineAtEof     , Bools          ( default_ = true  , isValid = all            )
-        Name.readOnly         , Bools          ( default_ = false , isValid = all            )
-        Name.reloadAsLogFile  , Bools          ( default_ = false , isValid = all            )
-        Name.maxSavedUndos    , Ints           ( default_ = 25    , isValid = isEqOrGt  1    )
-        Name.reSearchMatching , Bools          ( default_ = true  , isValid = all            )
-        Name.recursionLimit   , Ints           ( default_ = 1000  , isValid = isEqOrGt  1    )
-        Name.wrapLines        , Bools          ( default_ = false , isValid = all            )
-        Name.wrapAtWord       , Bools          ( default_ = true  , isValid = all            )
-        Name.showLineNumbers  , Bools          ( default_ = false , isValid = all            )
-        Name.tabStop          , Ints           ( default_ = 4     , isValid = isInRange 1 99 )
-        Name.tabBySpaces      , Bools          ( default_ = true  , isValid = all            )
-        Name.scrollOffset     , Ints           ( default_ = 3     , isValid = isInRange 0 99 )
-        Name.cursorBeforeEol  , Bools          ( default_ = false , isValid = all            )
+        Name.useKittyKeys       , Bools       ( default_ = true  , isValid = all            )
+        Name.keySequenceSleep   , Ints        ( default_ = 0     , isValid = isEqOrGt  0    )
+        Name.strictEncoding     , Bools       ( default_ = true  , isValid = all            )
+        Name.fileFormat         , FileFormats ( default_ = FUDFF , isValid = all            )
+        Name.newLineAtEof       , Bools       ( default_ = true  , isValid = all            )
+        Name.readOnly           , Bools       ( default_ = false , isValid = all            )
+        Name.reloadAsLogFile    , Bools       ( default_ = false , isValid = all            )
+        Name.maxSavedUndos      , Ints        ( default_ = 25    , isValid = isEqOrGt  1    )
+        Name.reSearchMatching   , Bools       ( default_ = true  , isValid = all            )
+        Name.recursionLimit     , Ints        ( default_ = 1000  , isValid = isEqOrGt  1    )
+        Name.wrapLines          , Bools       ( default_ = false , isValid = all            )
+        Name.wrapAtWord         , Bools       ( default_ = true  , isValid = all            )
+        Name.indicateLineStarts , Bools       ( default_ = false , isValid = all            )
+        Name.showLineNumbers    , Bools       ( default_ = false , isValid = all            )
+        Name.tabStop            , Ints        ( default_ = 4     , isValid = isInRange 1 99 )
+        Name.tabBySpaces        , Bools       ( default_ = true  , isValid = all            )
+        Name.scrollOffset       , Ints        ( default_ = 3     , isValid = isInRange 0 99 )
+        Name.cursorBeforeEol    , Bools       ( default_ = false , isValid = all            )
     ]
 
 // user input values validation

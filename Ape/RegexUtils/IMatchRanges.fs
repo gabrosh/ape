@@ -24,7 +24,7 @@ type IMatchRanges =
         int
      -> int
 
-    abstract member GetHighestOrigLine:
+    abstract member GetOrigLastLine:
         unit
      -> int
 

@@ -263,11 +263,11 @@ type MatchRanges (
     override this.FromOrigLine line =
         line
 
-    /// Returns the highest original line index.
-    abstract member GetHighestOrigLine:
+    /// Returns original index of the last line.
+    abstract member GetOrigLastLine:
         unit -> int
 
-    override this.GetHighestOrigLine () =
+    override this.GetOrigLastLine () =
         myLines.Count - 1
 
     // IMatchRanges
@@ -289,5 +289,5 @@ type MatchRanges (
         member this.FromOrigLine line =
             this.FromOrigLine line
 
-        member this.GetHighestOrigLine () =
-            this.GetHighestOrigLine ()
+        member this.GetOrigLastLine () =
+            this.GetOrigLastLine ()
