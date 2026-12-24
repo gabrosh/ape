@@ -15,7 +15,8 @@ open TextArea
 open UserMessages
 open WrappedRef
 
-type private DisplayRows = ResizeArray<ResizeArray<DisplayChar>>
+type private DisplayRow  = ResizeArray<DisplayChar>
+type private DisplayRows = ResizeArray<DisplayRow>
 
 let private getFgColor color =
     match color with
@@ -35,40 +36,44 @@ let private getBgColor color =
 let getColorsSequence (colors: CharColors) =
     getFgColor colors.fg + getBgColor colors.bg
 
+/// Returns a terminal sequence specifying given position.
 let private getPositionSequence line column =
     $"\x1b[{line+1};{column+1}H"
 
-let private getDisplayString context (displayRows: DisplayRows) cursorTop =
+let private areRowsDifferent (a: DisplayRow) (b: DisplayRow) =
+    if a.Count = b.Count then
+        (a, b) ||> Seq.exists2 (fun x y -> x <> y)
+    else
+        true
+
+let private getDisplayString
+    context (displayRows: DisplayRows) cursorTop hasRowChanged =
+
     let sbResult = StringBuilder ()
 
-    let mutable colors = context.colorScheme.normal
+    let mutable colors: CharColors option = None
     let sbAux = StringBuilder context.windowWidth
 
-    sbResult.Append (getPositionSequence cursorTop 0) |> ignore
-
-    let mutable isFirstRows = true
-
-    for displayRow in displayRows do
-        if not isFirstRows then
-            sbAux.Append '\n' |> ignore
-        else
-            isFirstRows <- false
-
-        for dc in displayRow do
-            let newColors = dc.colors
-            if newColors <> colors then
-                if sbAux.Length <> 0 then
-                    sbResult.Append (getColorsSequence colors) |> ignore
-                    sbResult.Append sbAux |> ignore
-                    sbAux.Clear () |> ignore
-                colors <- newColors
-
-            sbAux.Append dc.c |> ignore
-
-    if sbAux.Length <> 0 then
-        sbResult.Append (getColorsSequence colors) |> ignore
+    let appendSbAuxToSb () =
+        if colors.IsSome then
+            sbResult.Append (getColorsSequence colors.Value) |> ignore
         sbResult.Append sbAux |> ignore
         sbAux.Clear () |> ignore
+
+    for index, displayRow in displayRows |> Seq.indexed do
+        if hasRowChanged index then
+            sbAux.Append (getPositionSequence (cursorTop + index) 0) |> ignore
+
+            for dc in displayRow do
+                let newColors = Some dc.colors
+                if newColors <> colors then
+                    appendSbAuxToSb ()
+                    colors <- newColors
+
+                sbAux.Append dc.c |> ignore
+
+    if sbAux.Length <> 0 then
+        appendSbAuxToSb ()
 
     sbResult.Append (getPositionSequence cursorTop 0) |> ignore
 
@@ -88,6 +93,9 @@ type ConsoleRenderer (
         myRenderingContext <- makeRenderingContext myContextRef.Value
     let myContextChangedDisposable =
         myContextRef.Subscribe handleContextChanged
+
+    // previous rendered text used for optimization
+    let mutable myTextDisplayRowsPrev = DisplayRows ()
 
     /// Returns areas to render indicators derived only from the application state.
     /// Areas to render after individual commands are determined by these commands.
@@ -163,8 +171,11 @@ type ConsoleRenderer (
         myTextArea.AdaptDisplayPosition ()
 
         let displayRows = myTextArea.GetDisplayRows ()
-        
-        this.RenderRows displayRows 0
+        let displayRowsPrev = myTextDisplayRowsPrev
+
+        myTextDisplayRowsPrev <- DisplayRows ()
+        this.RenderRowsOptimized displayRows displayRowsPrev 0
+        myTextDisplayRowsPrev <- displayRows
 
     /// Renders content of the first row of status area for status to the console.
     member private this.RenderFirstStatusRowForStatus isRecording =
@@ -238,10 +249,30 @@ type ConsoleRenderer (
         let displayRows = ResizeArray [displayRow]
         this.RenderRows displayRows myRenderingContext.promptRow
 
-    member private _.RenderRows (displayRows: DisplayRows) cursorTop =
+    member private _.RenderRows
+        (displayRows: DisplayRows) cursorTop =
+
         Console.Write (
-            getDisplayString myRenderingContext displayRows cursorTop
+            getDisplayString myRenderingContext displayRows cursorTop (
+                fun _index -> true
+            )
         )
+
+    member private this.RenderRowsOptimized
+        (displayRows: DisplayRows) (displayRowsPrev: DisplayRows) cursorTop =
+
+        if displayRows.Count = displayRowsPrev.Count then
+            Console.Write (
+                getDisplayString myRenderingContext displayRows cursorTop (
+                    fun index -> areRowsDifferent displayRows[index] displayRowsPrev[index]
+                )
+            )
+        else
+            Console.Write (
+                getDisplayString myRenderingContext displayRows cursorTop (
+                    fun _index -> true
+                )
+            )
 
     // IDisposable
 
