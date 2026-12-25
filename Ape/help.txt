@@ -334,7 +334,7 @@ Prompt Normal and Prompt Insert mode:
 
 Prompt Insert mode:
 
-     <a-r>           enter Prompt Normal mode
+     <a-q>           enter Prompt Normal mode
 
      <c-n>, <tab>    switch to next completion
      <c-p>, <s-tab>  switch to previous completion

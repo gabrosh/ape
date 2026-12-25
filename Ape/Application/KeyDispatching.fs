@@ -559,7 +559,7 @@ let private dispatchPromptInsertMain
 
     let result =
         match key with
-        | Alt          InputKey.R           -> prompt.ClearCompletions ()
+        | Alt          InputKey.Q           -> prompt.ClearCompletions ()
                                                NextMode (PromptNormalMode (promptType, PromptNormalMainState))
 
         | OptShiftCtrl InputKey.R s         -> prompt.ClearCompletions ()
