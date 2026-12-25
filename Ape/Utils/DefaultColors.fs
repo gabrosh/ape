@@ -23,7 +23,7 @@ let private indDarkYellow  = IndColor IndColor.DarkYellow
             
 let darkScheme = {
     normal             = { fg = indGray     ; bg = indBlack      }
-    lineNumber         = { fg = indDarkCyan ; bg = indBlack      }
+    lineIndicator      = { fg = indDarkCyan ; bg = indBlack      }
     lineAfterEof       = { fg = indDarkCyan ; bg = indBlack      }
     selection          = { fg = indWhite    ; bg = indDarkBlue   }
 
@@ -58,7 +58,7 @@ let darkScheme = {
 
 let lightScheme = {
     normal             = { fg = indBlack    ; bg = indWhite      }
-    lineNumber         = { fg = indDarkBlue ; bg = indWhite      }
+    lineIndicator      = { fg = indDarkBlue ; bg = indWhite      }
     lineAfterEof       = { fg = indDarkBlue ; bg = indWhite      }
     selection          = { fg = indBlack    ; bg = indCyan       }
 
@@ -112,7 +112,7 @@ let private rgbDarkYellow  = RGBColor (0xC1uy, 0x9Cuy, 0x00uy)
 
 let rgbDarkScheme = {
     normal             = { fg = rgbGray     ; bg = rgbBlack      }
-    lineNumber         = { fg = rgbDarkCyan ; bg = rgbBlack      }
+    lineIndicator      = { fg = rgbDarkCyan ; bg = rgbBlack      }
     lineAfterEof       = { fg = rgbDarkCyan ; bg = rgbBlack      }
     selection          = { fg = rgbWhite    ; bg = rgbDarkBlue   }
 
@@ -147,7 +147,7 @@ let rgbDarkScheme = {
 
 let rgbLightScheme = {
     normal             = { fg = rgbBlack    ; bg = rgbWhite      }
-    lineNumber         = { fg = rgbDarkBlue ; bg = rgbWhite      }
+    lineIndicator      = { fg = rgbDarkBlue ; bg = rgbWhite      }
     lineAfterEof       = { fg = rgbDarkBlue ; bg = rgbWhite      }
     selection          = { fg = rgbBlack    ; bg = rgbCyan       }
 

@@ -47,7 +47,7 @@ let private areRowsDifferent (a: DisplayRow) (b: DisplayRow) =
         true
 
 let private getDisplayString
-    context (displayRows: DisplayRows) cursorTop hasRowChanged =
+    context (displayRows: DisplayRows) cursorTop hasRowChangedFun =
 
     let sbResult = StringBuilder ()
 
@@ -61,7 +61,7 @@ let private getDisplayString
         sbAux.Clear () |> ignore
 
     for index, displayRow in displayRows |> Seq.indexed do
-        if hasRowChanged index then
+        if hasRowChangedFun index then
             sbAux.Append (getPositionSequence (cursorTop + index) 0) |> ignore
 
             for dc in displayRow do

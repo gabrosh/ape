@@ -3,7 +3,7 @@
   "schemes": {
     "dark": {
       "normal":             { "fg": "gray"    , "bg": "black"      },
-      "lineNumber":         { "fg": "darkCyan", "bg": "black"      },
+      "lineIndicator":      { "fg": "darkCyan", "bg": "black"      },
       "lineAfterEof":       { "fg": "darkCyan", "bg": "black"      },
       "selection":          { "fg": "white"   , "bg": "darkBlue"   },
       "matches": [
@@ -33,7 +33,7 @@
     },
     "light": {
       "normal":             { "fg": "black"   , "bg": "white"      },
-      "lineNumber":         { "fg": "darkBlue", "bg": "white"      },
+      "lineIndicator":      { "fg": "darkBlue", "bg": "white"      },
       "lineAfterEof":       { "fg": "darkBlue", "bg": "white"      },
       "selection":          { "fg": "black"   , "bg": "cyan"       },
       "matches": [
@@ -63,7 +63,7 @@
     },
     "rgbDark": {
       "normal":             { "fg": "#CCCCCC" , "bg": "#0C0C0C"    },
-      "lineNumber":         { "fg": "#3A96DD" , "bg": "#0C0C0C"    },
+      "lineIndicator":      { "fg": "#3A96DD" , "bg": "#0C0C0C"    },
       "lineAfterEof":       { "fg": "#3A96DD" , "bg": "#0C0C0C"    },
       "selection":          { "fg": "#F2F2F2" , "bg": "#0037DA"    },
       "matches": [
@@ -93,7 +93,7 @@
     },
     "rgbLight": {
       "normal":             { "fg": "#0C0C0C" , "bg": "#F2F2F2"    },
-      "lineNumber":         { "fg": "#0037DA" , "bg": "#F2F2F2"    },
+      "lineIndicator":      { "fg": "#0037DA" , "bg": "#F2F2F2"    },
       "lineAfterEof":       { "fg": "#0037DA" , "bg": "#F2F2F2"    },
       "selection":          { "fg": "#0C0C0C" , "bg": "#61D6D6"    },
       "matches": [

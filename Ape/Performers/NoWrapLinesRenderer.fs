@@ -223,26 +223,29 @@ type NoWrapLinesRenderer (
     member private _.GetLineDisplayRow
         lineChars line displayColumn (positionClassifier: PositionClassifier) =
 
-        let normalColors     = getNormalColors myContext line myLines.Count
-        let lineNumberColors = myContext.colorScheme.lineNumber
-        let selectionColors  = myContext.colorScheme.selection
-        let matchesColors    = myContext.colorScheme.matches
+        let normalColors        = getNormalColors myContext line myLines.Count
+        let lineIndicatorColors = myContext.colorScheme.lineIndicator
+        let selectionColors     = myContext.colorScheme.selection
+        let matchesColors       = myContext.colorScheme.matches
 
         let displayEndColumn = displayColumn + myContext.textWidth
 
-        let totalWidth = myContext.lineNumbersWidth + myContext.textWidth
+        let totalWidth = myContext.lineIndicatorWidth + myContext.textWidth
 
         let displayRow = ResizeArray totalWidth
 
-        let lineNumberString =
-            if line < myLines.Count then
-                let line' = myMatchRanges.ToOrigLine line
-                getLineNumberString myContext line'
+        let lineIndicatorString =
+            if myContext.showLineNumbers then
+                if line < myLines.Count then
+                    let line' = myMatchRanges.ToOrigLine line
+                    getLineNumberString myContext line'
+                else
+                    getLineIndicatorFillString myContext
             else
-                getLineNumberFillString myContext
+                ""
 
-        for c in lineNumberString do
-            displayRow.Add { c = c; colors = lineNumberColors }
+        for c in lineIndicatorString do
+            displayRow.Add { c = c; colors = lineIndicatorColors }
 
         let row =
             lineChars

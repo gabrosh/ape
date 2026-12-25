@@ -19,7 +19,7 @@ type SettingsContext = {
     recursionLimit:      int
     wrapLines:           bool
     wrapAtWord:          bool
-    indicateLineStarts:  bool
+    showLineWraps:       bool
     showLineNumbers:     bool
     tabStop:             int
     tabBySpaces:         bool
@@ -43,7 +43,7 @@ type MainContext = {
     recursionLimit:      int
     wrapLines:           bool
     wrapAtWord:          bool
-    indicateLineStarts:  bool
+    showLineWraps:       bool
     showLineNumbers:     bool
     tabStop:             int
     tabBySpaces:         bool
@@ -57,14 +57,14 @@ type ExtraContext = {
 
 type AreaContext = {
     lastLine:            int
-    lineNumbersWidth:    int
+    lineIndicatorWidth:  int
     textWidth:           int
     areaHeight:          int
 
     colorScheme:         ColorSchemes.Scheme
     wrapLines:           bool
     wrapAtWord:          bool
-    indicateLineStarts:  bool
+    showLineWraps:       bool
     showLineNumbers:     bool
     tabStop:             int
     tabBySpaces:         bool
@@ -110,7 +110,7 @@ let private makeSettingsContext (settings: Settings) =
         recursionLimit     = getValueInt    settings Name.recursionLimit
         wrapLines          = getValueBool   settings Name.wrapLines
         wrapAtWord         = getValueBool   settings Name.wrapAtWord
-        indicateLineStarts = getValueBool   settings Name.indicateLineStarts
+        showLineWraps      = getValueBool   settings Name.showLineWraps
         showLineNumbers    = getValueBool   settings Name.showLineNumbers
         tabStop            = getValueInt    settings Name.tabStop
         tabBySpaces        = getValueBool   settings Name.tabBySpaces
@@ -140,7 +140,7 @@ let makeMainContext (consoleContext: ConsoleContext) (settings: Settings) =
         recursionLimit     = settingsContext.recursionLimit
         wrapLines          = settingsContext.wrapLines
         wrapAtWord         = settingsContext.wrapAtWord
-        indicateLineStarts = settingsContext.indicateLineStarts
+        showLineWraps      = settingsContext.showLineWraps
         showLineNumbers    = settingsContext.showLineNumbers
         tabStop            = settingsContext.tabStop
         tabBySpaces        = settingsContext.tabBySpaces
@@ -153,13 +153,13 @@ let makeExtraContext (modeLength: int) =
         modeLength = modeLength
     }
 
-let private getLineNumbersWidth (context: MainContext) (lastLine: int) =
-    getLineNumbersWidthAux
-        context.showLineNumbers context.wrapLines context.indicateLineStarts
+let private getLineIndicatorWidth (context: MainContext) (lastLine: int) =
+    getLineIndicatorWidthAux
+        context.showLineNumbers context.wrapLines context.showLineWraps
         lastLine
 
 let makeTextAreaContext (mainContext: MainContext) (lastLine: int) =
-    let lineNumbersWidth = getLineNumbersWidth mainContext lastLine
+    let lineNumbersWidth = getLineIndicatorWidth mainContext lastLine
 
     let textWidth  = mainContext.windowWidth - lineNumbersWidth
     let areaHeight = mainContext.textAreaHeight
@@ -169,14 +169,14 @@ let makeTextAreaContext (mainContext: MainContext) (lastLine: int) =
 
     {
         lastLine            = lastLine
-        lineNumbersWidth    = lineNumbersWidth
+        lineIndicatorWidth  = lineNumbersWidth
         textWidth           = textWidth
         areaHeight          = areaHeight
 
         colorScheme         = mainContext.colorScheme
         wrapLines           = mainContext.wrapLines
         wrapAtWord          = mainContext.wrapAtWord
-        indicateLineStarts  = mainContext.indicateLineStarts
+        showLineWraps       = mainContext.showLineWraps
         showLineNumbers     = mainContext.showLineNumbers
         tabStop             = mainContext.tabStop
         tabBySpaces         = mainContext.tabBySpaces
@@ -194,14 +194,14 @@ let makePromptContext (mainContext: MainContext) (extraContext: ExtraContext) =
 
     {
         lastLine            = 0
-        lineNumbersWidth    = 0
+        lineIndicatorWidth  = 0
         textWidth           = textWidth
         areaHeight          = areaHeight
 
         colorScheme         = mainContext.colorScheme
         wrapLines           = false
         wrapAtWord          = false
-        indicateLineStarts  = false
+        showLineWraps       = false
         showLineNumbers     = false
         tabStop             = mainContext.tabStop
         tabBySpaces         = mainContext.tabBySpaces

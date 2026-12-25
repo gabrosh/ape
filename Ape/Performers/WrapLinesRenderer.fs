@@ -290,25 +290,34 @@ type WrapLinesRenderer (
 
         let displayRows = ResizeArray ()
 
-        let normalColors     = getNormalColors myContext line myLines.Count
-        let lineNumberColors = myContext.colorScheme.lineNumber
-        let selectionColors  = myContext.colorScheme.selection
-        let matchesColors    = myContext.colorScheme.matches
+        let normalColors        = getNormalColors myContext line myLines.Count
+        let lineIndicatorColors = myContext.colorScheme.lineIndicator
+        let selectionColors     = myContext.colorScheme.selection
+        let matchesColors       = myContext.colorScheme.matches
 
-        let totalWidth = myContext.lineNumbersWidth + myContext.textWidth
+        let totalWidth = myContext.lineIndicatorWidth + myContext.textWidth
 
         for i, row in rows |> Seq.indexed do
             let displayRow = ResizeArray totalWidth
 
-            let lineNumberString =
-                if i = 0 && firstRow = 0 && line < myLines.Count then
-                    let line' = myMatchRanges.ToOrigLine line
-                    getLineNumberString myContext line'
+            let lineIndicatorString =
+                if myContext.showLineNumbers then
+                    if line < myLines.Count && (firstRow = 0 && i = 0) then
+                        let line' = myMatchRanges.ToOrigLine line
+                        getLineNumberString myContext line'
+                    else
+                        getLineIndicatorFillString myContext
+                elif myContext.showLineWraps then
+                    if line < myLines.Count && (firstRow <> 0 || i <> 0) then
+                        let line' = myMatchRanges.ToOrigLine line
+                        getLineWrapString ()
+                    else
+                        getLineIndicatorFillString myContext
                 else
-                    getLineNumberFillString myContext
+                    ""
 
-            for c in lineNumberString do
-                displayRow.Add { c = c; colors = lineNumberColors }
+            for c in lineIndicatorString do
+                displayRow.Add { c = c; colors = lineIndicatorColors }
 
             for x in row do
                 let cOpt, char_ = x.cOpt, x.char

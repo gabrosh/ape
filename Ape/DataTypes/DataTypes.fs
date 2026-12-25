@@ -56,35 +56,31 @@ let trimLastEmptyLine (lines: Lines) =
     else
         lines
 
-/// Returns width of the "line numbers" column of the text area.
-let getLineNumbersWidthAux
-    showLineNumbers wrapLines indicateLineStarts
+/// Returns width of the "line indicator" column of the text area.
+let getLineIndicatorWidthAux
+    showLineNumbers wrapLines showLineWraps
     (lastLine: int) =
 
     if showLineNumbers then
         let lineNumber = posToUserPos lastLine
         (Utils.getDecimalWidth lineNumber) + 1
-    elif wrapLines && indicateLineStarts then
+    elif wrapLines && showLineWraps then
         1 + 1
     else
         0
 
-/// Returns string for the "line number" column of the text area.
-let getLineNumberStringAux
-    showLineNumbers wrapLines indicateLineStarts
-    (lineNumbersWidth: int) (line: int) =
+/// Returns "line number" string.
+let getLineNumberStringAux lineNumbersWidth (line: int) =
+    let lineNumber = posToUserPos line
+    let s = lineNumber.ToString () + " "
+    s.PadLeft lineNumbersWidth
 
-    if showLineNumbers then
-        let lineNumber = posToUserPos line
-        let s = lineNumber.ToString () + " "
-        s.PadLeft lineNumbersWidth
-    elif wrapLines && indicateLineStarts then
-        "│ "
-    else
-        ""
+/// Returns "line wrap" string.
+let getLineWrapStringAux () =
+    "│ "
 
-/// Returns filling string for the "line number" column of the text area.
-let getLineNumberFillStringAux (lineNumbersWidth: int) =
+/// Returns filling string for the "line indicator" column of the text area.
+let getLineIndicatorFillStringAux (lineNumbersWidth: int) =
     "".PadLeft lineNumbersWidth
 
 [<Struct>]

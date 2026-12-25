@@ -83,7 +83,7 @@ let private parseScheme (schemeElement: JsonElement) (schemeName: string) =
     try
         {
             normal             = parseCharColors (schemeElement.GetProperty "normal"            )
-            lineNumber         = parseCharColors (schemeElement.GetProperty "lineNumber"        )
+            lineIndicator      = parseCharColors (schemeElement.GetProperty "lineIndicator"     )
             lineAfterEof       = parseCharColors (schemeElement.GetProperty "lineAfterEof"      )
             selection          = parseCharColors (schemeElement.GetProperty "selection"         )
             matches            = parseMatches    (schemeElement.GetProperty "matches"           ) schemeName

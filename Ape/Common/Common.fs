@@ -176,15 +176,17 @@ type IDisplayRenderer =
            firstLine: int -> lastLine: int
         -> unit
 
-/// Returns string for the "line number" column of the text area.
+/// Returns "line number" string.
 let getLineNumberString (context: AreaContext) line =
-    getLineNumberStringAux
-        context.showLineNumbers context.wrapLines context.indicateLineStarts
-        context.lineNumbersWidth line
+    getLineNumberStringAux context.lineIndicatorWidth line
 
-/// Returns filling string for the "line number" column of the text area.
-let getLineNumberFillString (context: AreaContext) =
-    getLineNumberFillStringAux context.lineNumbersWidth
+/// Returns "line wrap" string.
+let getLineWrapString () =
+    getLineWrapStringAux ()
+
+/// Returns filling string for the "line indicator" column of the text area.
+let getLineIndicatorFillString (context: AreaContext) =
+    getLineIndicatorFillStringAux context.lineIndicatorWidth
 
 // commands performers
 

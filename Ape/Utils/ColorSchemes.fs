@@ -51,7 +51,7 @@ type CharColors = {
 
 type Scheme = {
     normal:             CharColors
-    lineNumber:         CharColors
+    lineIndicator:      CharColors
     lineAfterEof:       CharColors
     selection:          CharColors
     matches:            CharColors array
