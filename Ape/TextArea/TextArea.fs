@@ -904,7 +904,6 @@ type TextArea (
     member _.GetCompletionsRow () =
         myCompletions.GetCompletionsRow ()
 
-    // Can be called also outside of prompt.
     member _.ClearCompletions () =
         if myCompletions.IsInCompletion () then
             myCompletions.Clear ()

@@ -55,7 +55,7 @@ type Prompt (
     let myRegexHistory   = PromptHistory ()
     let myCommandHistory = PromptHistory ()
 
-    let mutable myHistory = myRegexHistory
+    let mutable myHistory: PromptHistory option = None
 
     let myCommandCompletions = new CompletionItems (
         inConsoleContextRef, inUserMessages, inGetCommandCompletionsFun
@@ -71,7 +71,7 @@ type Prompt (
     member _.HasUndoToRegister      = myBuffer.HasUndoToRegister
     member _.HasUndoLinesToRegister = myBuffer.HasUndoLinesToRegister
 
-    member _.IsCurrentFromHistory   = myHistory.IsCurrentFromHistory
+    member _.IsCurrentFromHistory   = myHistory.Value.IsCurrentFromHistory
 
     member _.RegexHistory           = myRegexHistory
     member _.CommandHistory         = myCommandHistory
@@ -351,13 +351,13 @@ type Prompt (
             | ExtractPrompt
             | SelectPrompt
             | KeepPrompt
-            | DiscardPrompt -> (myRegexHistory   , Some bufferName , Some myIdentCompletions  )
-            | CommandPrompt -> (myCommandHistory , None            , Some myCommandCompletions)
+            | DiscardPrompt -> (Some myRegexHistory   , Some bufferName , Some myIdentCompletions  )
+            | CommandPrompt -> (Some myCommandHistory , None            , Some myCommandCompletions)
 
         myHistory     <- history
         myCompletions <- completions
 
-        myHistory.WhenEntering historyPart
+        myHistory.Value.WhenEntering historyPart
 
     member _.WhenLeaving promptType bufferName isEscape toOverwrite =
         let historyPart =
@@ -369,21 +369,24 @@ type Prompt (
             | DiscardPrompt -> Some bufferName
             | CommandPrompt -> None
 
-        myHistory.WhenLeaving historyPart myBuffer.Line isEscape toOverwrite
+        myHistory.Value.WhenLeaving historyPart myBuffer.Line isEscape toOverwrite
+
+        myHistory     <- None
+        myCompletions <- None
 
     // history
 
     member private this.GoToPreviousInHistory () =
-        this.GoToInHistory myHistory.GetPrevious
+        this.GoToInHistory myHistory.Value.GetPrevious
 
     member private this.GoToNextInHistory () =
-        this.GoToInHistory myHistory.GetNext
+        this.GoToInHistory myHistory.Value.GetNext
 
     member private this.GoToPreviousInHistoryPart () =
-        this.GoToInHistory myHistory.GetPreviousInPart
+        this.GoToInHistory myHistory.Value.GetPreviousInPart
 
     member private this.GoToNextInHistoryPart () =
-        this.GoToInHistory myHistory.GetNextInPart
+        this.GoToInHistory myHistory.Value.GetNextInPart
 
     member private _.GoToInHistory getFun =
         match getFun () with
@@ -393,35 +396,27 @@ type Prompt (
     // completions
 
     member _.IsInCompletion () =
-        match myCompletions with
-        | Some completions ->
-            completions.IsInCompletion ()
-        | None ->
-            invalidOp ""
+        myCompletions.Value.IsInCompletion ()
 
     member private this.GoToNextInCompletion () =
-        match myCompletions with
-        | Some completions ->
-            if not (completions.IsInCompletion ()) then
-                completions.TrySet (
-                    seq {
-                        myBuffer.Line, myBuffer.Main.Cursor
-                    }
-                )
-            this.GoToInCompletion completions (
-                fun () -> completions.GetNext ()
+        let completions = myCompletions.Value
+
+        if not (completions.IsInCompletion ()) then
+            completions.TrySet (
+                seq {
+                    myBuffer.Line, myBuffer.Main.Cursor
+                }
             )
-        | None ->
-            invalidOp ""
+        this.GoToInCompletion completions (
+            fun () -> completions.GetNext ()
+        )
 
     member private this.GoToPreviousInCompletion () =
-        match myCompletions with
-        | Some completions ->
-            this.GoToInCompletion completions (
-                fun () -> completions.GetPrevious ()
-            )
-        | None ->
-            invalidOp ""
+        let completions = myCompletions.Value
+
+        this.GoToInCompletion completions (
+            fun () -> completions.GetPrevious ()
+        )
 
     member private this.GoToInCompletion completions getFun =
         let ret =
@@ -444,20 +439,13 @@ type Prompt (
         myBuffer.PerformCommand false false command
 
     member _.GetCompletionsRow () =
-        match myCompletions with
-        | Some completions ->
-            completions.GetCompletionsRow ()
-        | None ->
-            invalidOp ""
+        myCompletions.Value.GetCompletionsRow ()
 
-    // Can be called also outside of prompt.
     member _.ClearCompletions () =
-        match myCompletions with
-        | Some completions ->
-            if completions.IsInCompletion () then
-                completions.Clear ()
-        | None ->
-            ()
+        let completions = myCompletions.Value
+
+        if completions.IsInCompletion () then
+            completions.Clear ()
 
     // IDisposable
 
@@ -465,8 +453,5 @@ type Prompt (
         member _.Dispose () =
             (myBuffer :> IDisposable).Dispose ()
 
-            match myCompletions with
-            | Some completions ->
-                (completions :> IDisposable).Dispose ()
-            | None            ->
-                ()
+            (myCommandCompletions :> IDisposable).Dispose ()
+            (myIdentCompletions   :> IDisposable).Dispose ()

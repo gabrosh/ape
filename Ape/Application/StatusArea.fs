@@ -129,7 +129,7 @@ type StatusArea (
         let displayRow = ResizeArray myRenderingContext.windowWidth
 
         let messageString, messageColors =
-            UserMessages.getMessageStringAndColors colorScheme message windowWidth
+            UserMessages.getMessageStringAndColors colorScheme windowWidth message
 
         this.WriteTo displayRow messageString messageColors
 
@@ -166,7 +166,11 @@ type StatusArea (
         )
 
         let messageString, messageColors =
-            UserMessages.getMessageStringAndColors colorScheme message messageWidth
+            match message with
+            | Some message' ->
+                UserMessages.getMessageStringAndColors colorScheme messageWidth message'
+            | None ->
+                UserMessages.getEmptyMessageStringAndColors colorScheme messageWidth
 
         this.WriteTo displayRow messageString   messageColors
         this.WriteTo displayRow leadingSpace    colorScheme.normal

@@ -209,25 +209,27 @@ let private getMessageColors (colorScheme: ColorSchemes.Scheme) type_ =
 
 /// Returns user message string and colors.
 let getMessageStringAndColors
-    (colorScheme: ColorSchemes.Scheme) (message: UserMessage option) fillLength =
+    (colorScheme: ColorSchemes.Scheme) fillLength (message: UserMessage) =
 
-    match message with
-    | Some message ->
-        let type_, text = message
+    let type_, text = message
 
-        let colors = getMessageColors colorScheme type_
+    let colors = getMessageColors colorScheme type_
 
-        if text.Length <= fillLength then
-            (text.PadRight fillLength, colors)
-        elif fillLength > 2 then
-            let s = text.Substring (0, fillLength - 2)
-            (s + "..", colors)
-        else
-            ("..", colors)
-    | None ->
-        let colors = colorScheme.normal
+    if text.Length <= fillLength then
+        (text.PadRight fillLength, colors)
+    elif fillLength > 2 then
+        let s = text.Substring (0, fillLength - 2)
+        (s + "..", colors)
+    else
+        ("..", colors)
 
-        ("".PadRight fillLength, colors)
+/// Returns empty user message string and colors.
+let getEmptyMessageStringAndColors
+    (colorScheme: ColorSchemes.Scheme) fillLength =
+
+    let colors = colorScheme.normal
+
+    ("".PadRight fillLength, colors)
 
 /// UserMessages registers or updates a single message and provides it to be displayed
 /// to the user. It also provides information about the type of the registered message.

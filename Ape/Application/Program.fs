@@ -86,16 +86,8 @@ let mutable isRecording = false
 
 // rendering
 
-let render mode keyPrefix areasToRender =
-    renderer.Render mode keyPrefix isRecording areasToRender
-
-let renderIndicators mode keyPrefix =
-    let areasToRender = renderer.GetAreasToRenderIndicators mode
-    renderer.Render mode keyPrefix isRecording areasToRender
-
-let renderALl mode keyPrefix =
-    let areasToRender = renderer.GetAreasToRenderAll mode
-    renderer.Render mode keyPrefix isRecording areasToRender
+let render mode keyPrefix =
+    renderer.Render mode keyPrefix isRecording
 
 // main application loop
 
@@ -143,7 +135,7 @@ type DispatchKeyInput = {
 /// Toggles key prefix according to keyPrefix.
 let toggleKeyPrefix keyPrefix (input: DispatchKeyInput) =
     if input.isToConsole then
-        renderIndicators input.mode keyPrefix
+        render input.mode keyPrefix
     handleKeySequenceSleep input.keySequenceSleep
 
     (DispatchKeySucceeded input.mode, keyPrefix)
@@ -167,7 +159,7 @@ let dispatchKey key (input: DispatchKeyInput) =
 
     // Dispatch key without key prefix.
     | None, key ->
-        let result, areasToRender =
+        let result =
             KeyDispatching.dispatchKey
                 userMessages textArea prompt registers input.mode key
 
@@ -180,7 +172,7 @@ let dispatchKey key (input: DispatchKeyInput) =
                     (DispatchKeySucceeded nextMode, None)
 
             if input.isToConsole then
-                render nextMode input.keyPrefix areasToRender
+                render nextMode input.keyPrefix
             handleKeySequenceSleep input.keySequenceSleep
                 
             handleTextAreaUndo textArea input.mode nextMode
@@ -270,7 +262,7 @@ let dispatchInputKey mode keyPrefix key =
         | AppContinue mode', keyPrefix' ->
             if not isToConsole then
                 // The steps of the key sequence were not rendered yet.
-                renderALl mode' keyPrefix'                
+                render mode' keyPrefix'
         | AppExit, _keyPrefix' ->
             ()
             
@@ -316,13 +308,13 @@ let rec mainLoop mode keyPrefix =
     | WindowSizeChanged windowSize ->
         applyWindowSize windowSize
         if isConsoleOK then
-            renderALl mode keyPrefix
+            render mode keyPrefix
         mainLoop mode keyPrefix
 
     | KeyboardInputRead key ->
         if isConsoleOK then
             if handleRecording keyPrefix key then
-                renderIndicators mode keyPrefix
+                render mode keyPrefix
                 mainLoop mode keyPrefix
             else
                 let result = dispatchInputKey mode keyPrefix key
@@ -341,7 +333,7 @@ let rec mainLoop mode keyPrefix =
     | ExceptionCaught ex ->
         userMessages.RegisterException ex
         if isConsoleOK then
-            renderALl mode keyPrefix
+            render mode keyPrefix
         mainLoop mode keyPrefix
         
 [<TailCall>]
@@ -352,7 +344,7 @@ let rec runMainLoop () =
             let keyPrefix = None
             
             if isConsoleOK then
-                renderALl mode keyPrefix
+                render mode keyPrefix
                 
             mainLoop mode keyPrefix
     )

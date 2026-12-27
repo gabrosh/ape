@@ -1,13 +1,13 @@
 ﻿module ConsoleRenderer
 
 open System
+open System.Runtime.InteropServices
 open System.Text
 
 open ColorSchemes
 open Common
 open Context
 open DataTypes
-open KeyDispatching
 open Prompt
 open PromptStatus
 open StatusArea
@@ -41,10 +41,9 @@ let private getPositionSequence line column =
     $"\x1b[{line+1};{column+1}H"
 
 let private areRowsDifferent (a: DisplayRow) (b: DisplayRow) =
-    if a.Count = b.Count then
-        (a, b) ||> Seq.exists2 (fun x y -> x <> y)
-    else
-        true
+    let spanA = CollectionsMarshal.AsSpan a
+    let spanB = CollectionsMarshal.AsSpan b
+    not (spanA.SequenceEqual spanB)
 
 let private getDisplayString
     context (displayRows: DisplayRows) cursorTop hasRowChangedFun =
@@ -75,7 +74,8 @@ let private getDisplayString
     if sbAux.Length <> 0 then
         appendSbAuxToSb ()
 
-    sbResult.Append (getPositionSequence cursorTop 0) |> ignore
+    if sbResult.Length <> 0 then
+        sbResult.Append (getPositionSequence cursorTop 0) |> ignore
 
     sbResult.ToString ()
 
@@ -97,74 +97,30 @@ type ConsoleRenderer (
     // previous rendered text used for optimization
     let mutable myTextDisplayRowsPrev = DisplayRows ()
 
-    /// Returns areas to render indicators derived only from the application state.
-    /// Areas to render after individual commands are determined by these commands.
-    member _.GetAreasToRenderIndicators mode =
-        let optional =
-            if isPromptMode mode then
-                if myPrompt.IsInCompletion () then
-                    toRenderPrompt + toRenderPromptCompletions
-                else
-                    toRenderPrompt
-            else
-                if myTextArea.IsInCompletion () then
-                    toRenderTextCompletions
-                else
-                    toRenderNothing
-
-        toRenderStatus + optional
-
-    /// Returns areas to render all derived only from the application state.
-    /// Areas to render after individual commands are determined by these commands.
-    member _.GetAreasToRenderAll mode =
-        let optional =
-            if isPromptMode mode then
-                if myPrompt.IsInCompletion () then
-                    toRenderPrompt + toRenderPromptCompletions
-                else
-                    toRenderPrompt
-            else
-                if myTextArea.IsInCompletion () then
-                    toRenderTextCompletions
-                else
-                    toRenderNothing
-
-        toRenderText + toRenderStatus + optional
-
-    /// Render content of the areas specified by areasToRender.
-    member this.Render mode keyPrefix isRecording (areasToRender: Set<AreaToRender>) =
+    /// Render content of various areas as required.
+    member this.Render mode keyPrefix isRecording =
         let message = myUserMessages.RetrieveMessage ()
 
-        let toRenderStatus            = areasToRender.Contains ToRenderStatus
-        let toRenderText              = areasToRender.Contains ToRenderText
-        let toRenderTextCompletions   = areasToRender.Contains ToRenderTextCompletions
-        let toRenderPrompt            = areasToRender.Contains ToRenderPrompt
-        let toRenderPromptCompletions = areasToRender.Contains ToRenderPromptCompletions
-
         if isPromptMode mode then
-            if toRenderText then
-                this.RenderText mode
+            match message with
+            | Some message' ->
+                this.RenderFirstStatusRowForMessage message'
+            | None ->
+                if myPrompt.IsInCompletion () then
+                    this.RenderCompletions (myPrompt.GetCompletionsRow ())
+                else
+                    this.RenderFirstStatusRowForStatus isRecording
 
-            if message.IsSome then
-                this.RenderFirstStatusRowForMessage message            
-            elif toRenderPromptCompletions then
-                this.RenderCompletions (myPrompt.GetCompletionsRow ())
-            elif toRenderStatus then
+            this.RenderPrompt mode keyPrefix
+        else
+            this.RenderText mode
+
+            if myTextArea.IsInCompletion () then
+                this.RenderCompletions (myTextArea.GetCompletionsRow ())
+            else
                 this.RenderFirstStatusRowForStatus isRecording
 
-            if toRenderPrompt then
-                this.RenderPrompt mode keyPrefix
-        else
-            if toRenderText then
-                this.RenderText mode
-
-            if toRenderTextCompletions then
-                this.RenderCompletions (myTextArea.GetCompletionsRow ())
-            elif toRenderStatus then
-                this.RenderFirstStatusRowForStatus isRecording            
-
-            if message.IsSome || toRenderStatus then
-                this.RenderSecondStatusRow mode keyPrefix message
+            this.RenderSecondStatusRow mode keyPrefix message
            
     /// Renders content of the text area to the console.
     member private this.RenderText _mode =
@@ -236,11 +192,13 @@ type ConsoleRenderer (
 
     /// Renders content of prompt status and prompt to the console.
     member private this.RenderPrompt mode keyPrefix =
+        let colorScheme = myRenderingContext.colorScheme
+
         myPrompt.AdaptDisplayPosition ()
 
         let displayRow = ResizeArray myRenderingContext.windowWidth
 
-        let displayChars = getPromptModeDisplayChars myRenderingContext.colorScheme mode keyPrefix
+        let displayChars = getPromptModeDisplayChars colorScheme mode keyPrefix
         displayRow.AddRange displayChars
 
         let promptDisplayRows = myPrompt.GetDisplayRows ()
@@ -262,11 +220,11 @@ type ConsoleRenderer (
         (displayRows: DisplayRows) (displayRowsPrev: DisplayRows) cursorTop =
 
         if displayRows.Count = displayRowsPrev.Count then
-            Console.Write (
-                getDisplayString myRenderingContext displayRows cursorTop (
-                    fun index -> areRowsDifferent displayRows[index] displayRowsPrev[index]
-                )
+            let s = getDisplayString myRenderingContext displayRows cursorTop (
+                fun index -> areRowsDifferent displayRows[index] displayRowsPrev[index]
             )
+            if s.Length <> 0 then
+                Console.Write s
         else
             Console.Write (
                 getDisplayString myRenderingContext displayRows cursorTop (

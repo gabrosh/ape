@@ -23,22 +23,6 @@ let (|Performed|_|) mode result =
     | KeepMode          -> Some mode
     | _                 -> None
 
-type AreaToRender =
-    | ToRenderStatus
-    | ToRenderText
-    | ToRenderTextCompletions
-    | ToRenderPrompt
-    | ToRenderPromptCompletions
-
-let toRenderNothing           = Set<_> []
-let toRenderStatus            = Set<_> [ToRenderStatus]
-let toRenderText              = Set<_> [ToRenderText]
-let toRenderTextAndStatus     = Set<_> [ToRenderText; ToRenderStatus]
-let toRenderTextCompletions   = Set<_> [ToRenderTextCompletions]
-let toRenderPrompt            = Set<_> [ToRenderPrompt]
-let toRenderPromptAndStatus   = Set<_> [ToRenderPrompt; ToRenderStatus]
-let toRenderPromptCompletions = Set<_> [ToRenderPromptCompletions]
-
 // functions related to key mappings
 
 let getKeyMappingsMode mode =
@@ -49,7 +33,7 @@ let getKeyMappingsMode mode =
     | InsertMode InsertMainState ->
         Some KeyMappings.Mode.insert
 
-    | PromptNormalMode (_, PromptNormalMainState)   ->
+    | PromptNormalMode (_, PromptNormalMainState) ->
         Some KeyMappings.Mode.promptNormal
 
     | PromptInsertMode (_, PromptInsertMainState) ->
@@ -157,463 +141,318 @@ let private dispatchNormalMain
     (textArea: TextArea) (prompt: Prompt)
     key =
 
-    // State indicators are in Status, a message to clear may be in Status.
-    let mutable areasToRender = toRenderStatus
+    match key with
+    | NoModif     InputKey.Colon        -> NextMode (enterPrompt prompt textArea CommandPrompt)
 
-    let result =
-        match key with
-        | NoModif     InputKey.Colon        -> areasToRender <- toRenderPrompt
-                                               NextMode (enterPrompt prompt textArea CommandPrompt)
+    | NoModif     InputKey.Slash        -> NextMode (enterPrompt prompt textArea (SearchPrompt (true , false)))
 
-        | NoModif     InputKey.Slash        -> areasToRender <- toRenderPrompt
-                                               NextMode (enterPrompt prompt textArea (SearchPrompt (true , false)))
+    | Alt         InputKey.Slash        -> NextMode (enterPrompt prompt textArea (SearchPrompt (false, false)))
 
-        | Alt         InputKey.Slash        -> areasToRender <- toRenderPrompt
-                                               NextMode (enterPrompt prompt textArea (SearchPrompt (false, false)))
+    | NoModif     InputKey.Question     -> NextMode (enterPrompt prompt textArea (SearchPrompt (true , true )))
 
-        | NoModif     InputKey.Question     -> areasToRender <- toRenderPrompt
-                                               NextMode (enterPrompt prompt textArea (SearchPrompt (true , true )))
+    | Alt         InputKey.Question     -> NextMode (enterPrompt prompt textArea (SearchPrompt (false, true )))
 
-        | Alt         InputKey.Question     -> areasToRender <- toRenderPrompt
-                                               NextMode (enterPrompt prompt textArea (SearchPrompt (false, true )))
+    | NoModif     InputKey.Backslash    -> NextMode (enterPrompt prompt textArea ExtractPrompt)
 
-        | NoModif     InputKey.Backslash    -> areasToRender <- toRenderPrompt
-                                               NextMode (enterPrompt prompt textArea ExtractPrompt)
+    | NoModif     InputKey.S            -> NextMode (enterPrompt prompt textArea SelectPrompt )
 
-        | NoModif     InputKey.S            -> areasToRender <- toRenderPrompt
-                                               NextMode (enterPrompt prompt textArea SelectPrompt )
+    | Shift       InputKey.S            -> NextMode (enterPrompt prompt textArea KeepPrompt   )
 
-        | Shift       InputKey.S            -> areasToRender <- toRenderPrompt
-                                               NextMode (enterPrompt prompt textArea KeepPrompt   )
+    | ShiftAlt    InputKey.S            -> NextMode (enterPrompt prompt textArea DiscardPrompt)
 
-        | ShiftAlt    InputKey.S            -> areasToRender <- toRenderPrompt
-                                               NextMode (enterPrompt prompt textArea DiscardPrompt)
+    | IsDigitNon0 digit                 -> NextMode (addCountDigit 0 digit)
 
-        | IsDigitNon0 digit                 -> NextMode (addCountDigit 0 digit)
+    | OptShift    InputKey.G s          -> NextMode (NormalMode (GoToState s))
+    | NoModif     InputKey.V            -> NextMode (NormalMode ViewState)
 
-        | OptShift    InputKey.G s          -> NextMode (NormalMode (GoToState s))
-        | NoModif     InputKey.V            -> NextMode (NormalMode ViewState)
+    | OptShiftAlt InputKey.F s          -> NextMode (findChar 0 s LeftToCharState    )
+    | OptShiftAlt InputKey.T s          -> NextMode (findChar 0 s LeftUntilCharState )
+    | OptShift    InputKey.F s          -> NextMode (findChar 0 s RightToCharState   )
+    | OptShift    InputKey.T s          -> NextMode (findChar 0 s RightUntilCharState)
 
-        | OptShiftAlt InputKey.F s          -> NextMode (findChar 0 s LeftToCharState    )
-        | OptShiftAlt InputKey.T s          -> NextMode (findChar 0 s LeftUntilCharState )
-        | OptShift    InputKey.F s          -> NextMode (findChar 0 s RightToCharState   )
-        | OptShift    InputKey.T s          -> NextMode (findChar 0 s RightUntilCharState)
+    | NoModif     InputKey.R            -> NextMode (NormalMode FillWithCharState)
 
-        | NoModif     InputKey.R            -> NextMode (NormalMode FillWithCharState)
+    | NoModif     InputKey.Apostrophe   -> NextMode (selectRegister 0 false)
+    | NoModif     InputKey.Quotation    -> NextMode (selectRegister 0 true )
 
-        | NoModif     InputKey.Apostrophe   -> NextMode (selectRegister 0 false)
-        | NoModif     InputKey.Quotation    -> NextMode (selectRegister 0 true )
-        
-        | Alt         InputKey.Z            -> textArea.SwitchToPriSearch ()
+    | Alt         InputKey.Z            -> textArea.SwitchToPriSearch ()
+                                           NextMode (NormalMode NormalMainState)
+
+    | NoModif     InputKey.Z            -> textArea.ToggleSndSearch ()
+                                           NextMode (NormalMode NormalMainState)
+
+    | _ when textArea.PK_NormalMain key 1
+                                        -> KeepMode
+
+    | _ when textArea.PK_NormalMain_BeforeInsert key
+                                        -> if not textArea.IsReadOnly then
+                                               NextMode (InsertMode InsertMainState)
+                                           else
                                                NextMode (NormalMode NormalMainState)
 
-        | NoModif     InputKey.Z            -> textArea.ToggleSndSearch ()
-                                               NextMode (NormalMode NormalMainState)
-
-        | _ when textArea.PK_NormalMain key 1
-                                            -> areasToRender <- toRenderTextAndStatus
-                                               KeepMode
-
-        | _ when textArea.PK_NormalMain_BeforeInsert key
-                                            -> if not textArea.IsReadOnly then
-                                                   areasToRender <- toRenderTextAndStatus
-                                                   NextMode (InsertMode InsertMainState)
-                                               else
-                                                   NextMode (NormalMode NormalMainState)
-
-        | _                                 -> areasToRender <- toRenderNothing
-                                               NoChange
-
-    (result, areasToRender)
+    | _                                 -> NoChange
 
 let private dispatchNormalCount (textArea: TextArea) key count =
-    let mutable areasToRender = toRenderStatus
+    match key with
+    | NoModif     InputKey.Escape       -> NextMode (NormalMode NormalMainState)
 
-    let result =
-        match key with
-        | NoModif     InputKey.Escape       -> NextMode (NormalMode NormalMainState)
+    | IsDigit digit                     -> NextMode (addCountDigit count digit)
 
-        | IsDigit digit                     -> NextMode (addCountDigit count digit)
+    | NoModif     InputKey.Backspace    -> NextMode (deleteCountDigit count)
 
-        | NoModif     InputKey.Backspace    -> NextMode (deleteCountDigit count)
+    | NoModif     InputKey.V
+        when count <= 1                 -> NextMode (NormalMode ViewState)
 
-        | NoModif     InputKey.V
-            when count <= 1                 -> NextMode (NormalMode ViewState)
+    | OptShiftAlt InputKey.F s          -> NextMode (findChar count s LeftToCharState    )
+    | OptShiftAlt InputKey.T s          -> NextMode (findChar count s LeftUntilCharState )
+    | OptShift    InputKey.F s          -> NextMode (findChar count s RightToCharState   )
+    | OptShift    InputKey.T s          -> NextMode (findChar count s RightUntilCharState)
 
-        | OptShiftAlt InputKey.F s          -> NextMode (findChar count s LeftToCharState    )
-        | OptShiftAlt InputKey.T s          -> NextMode (findChar count s LeftUntilCharState )
-        | OptShift    InputKey.F s          -> NextMode (findChar count s RightToCharState   )
-        | OptShift    InputKey.T s          -> NextMode (findChar count s RightUntilCharState)
+    | NoModif     InputKey.Apostrophe   -> NextMode (selectRegister count false)
+    | NoModif     InputKey.Quotation    -> NextMode (selectRegister count true )
 
-        | NoModif     InputKey.Apostrophe   -> NextMode (selectRegister count false)
-        | NoModif     InputKey.Quotation    -> NextMode (selectRegister count true )
+    | NoModif     InputKey.R
+        when count <= 1                 -> NextMode (NormalMode FillWithCharState)
 
-        | NoModif     InputKey.R
-            when count <= 1                 -> NextMode (NormalMode FillWithCharState)
+    | _ when textArea.PK_NormalCount key count
+                                        -> NextMode (NormalMode NormalMainState)
 
-        | _ when textArea.PK_NormalCount key count
-                                            -> areasToRender <- toRenderTextAndStatus
-                                               NextMode (NormalMode NormalMainState)
+    | _ when textArea.PK_NormalMain key count
+                                        -> NextMode (NormalMode NormalMainState)
 
-        | _ when textArea.PK_NormalMain key count
-                                            -> areasToRender <- toRenderTextAndStatus
-                                               NextMode (NormalMode NormalMainState)
+    | _ when count <= 1 &&
+             textArea.PK_NormalMain_BeforeInsert key
+                                        -> NextMode (InsertMode InsertMainState)
 
-        | _ when count <= 1 &&
-                 textArea.PK_NormalMain_BeforeInsert key
-                                            -> areasToRender <- toRenderTextAndStatus
-                                               NextMode (InsertMode InsertMainState)
-
-        | _                                 -> areasToRender <- toRenderNothing
-                                               NoChange
-
-    (result, areasToRender)
+    | _                                 -> NoChange
 
 let private dispatchNormalRegister (textArea: TextArea) key count state =
-    let mutable areasToRender = toRenderStatus
+    match state with
 
-    let result =
-        match state with
+    | ToSelectRegisterState isUpper
+     -> match key with
+        | NoModif InputKey.Escape       -> NextMode (NormalMode NormalMainState)
 
-        | ToSelectRegisterState isUpper
-         -> match key with
-            | NoModif InputKey.Escape       -> NextMode (NormalMode NormalMainState)
+        | IsRegisterChar c              -> NextMode (selectedRegister count isUpper c)
 
-            | IsRegisterChar c              -> NextMode (selectedRegister count isUpper c)
+        | _                             -> NoChange
 
-            | _                             -> areasToRender <- toRenderNothing
-                                               NoChange
+    | SelectedRegisterState (isUpper, c)
+     -> match key with
+        | NoModif InputKey.Escape       -> NextMode (NormalMode NormalMainState)
+        | NoModif InputKey.Backspace    -> NextMode (selectRegister count isUpper)
 
-        | SelectedRegisterState (isUpper, c)
-         -> match key with
-            | NoModif InputKey.Escape       -> NextMode (NormalMode NormalMainState)
-            | NoModif InputKey.Backspace    -> NextMode (selectRegister count isUpper)
+        | _ when textArea.PK_NormalRegister key (max 1 count) (SelectedRegister (isUpper, c))
+                                        -> NextMode (NormalMode NormalMainState)
 
-            | _ when textArea.PK_NormalRegister key (max 1 count) (SelectedRegister (isUpper, c))
-                                            -> areasToRender <- toRenderTextAndStatus
+        | _ when count <= 1 &&
+                 textArea.PK_NormalRegister_BeforeInsert key (SelectedRegister (isUpper, c))
+                                        -> if not textArea.IsReadOnly then
+                                               NextMode (InsertMode InsertMainState)
+                                           else
                                                NextMode (NormalMode NormalMainState)
 
-            | _ when count <= 1 &&
-                     textArea.PK_NormalRegister_BeforeInsert key (SelectedRegister (isUpper, c))
-                                            -> if not textArea.IsReadOnly then
-                                                   areasToRender <- toRenderTextAndStatus
-                                                   NextMode (InsertMode InsertMainState)
-                                               else
-                                                   NextMode (NormalMode NormalMainState)
-
-            | _                             -> areasToRender <- toRenderNothing
-                                               NoChange
-
-    (result, areasToRender)
+        | _                             -> NoChange
 
 let private dispatchNormalFindChar (textArea: TextArea) key count isExtending state =
-    let mutable areasToRender = toRenderStatus
+    match key with
+    | NoModif InputKey.Escape           -> NextMode (NormalMode NormalMainState)
 
-    let result =
-        match key with
-        | NoModif InputKey.Escape           -> NextMode (NormalMode NormalMainState)
+    | CanBeInserted c                   -> textArea.PK_NormalFindChar
+                                               c (max 1 count) isExtending state
+                                           NextMode (NormalMode NormalMainState)
 
-        | CanBeInserted c                   -> areasToRender <- toRenderTextAndStatus
-                                               textArea.PK_NormalFindChar
-                                                   c (max 1 count) isExtending state
-                                               NextMode (NormalMode NormalMainState)
-
-        | _                                 -> areasToRender <- toRenderNothing
-                                               NoChange
-
-    (result, areasToRender)
+    | _                                 -> NoChange
 
 let private dispatchNormalFillWithChar (textArea: TextArea) key =
-    let mutable areasToRender = toRenderStatus
+    match key with
+    | NoModif InputKey.Escape           -> NextMode (NormalMode NormalMainState)
 
-    let result =
-        match key with
-        | NoModif InputKey.Escape           -> NextMode (NormalMode NormalMainState)
+    | CanBeInserted c                   -> textArea.PK_NormalFillWithChar c
+                                           NextMode (NormalMode NormalMainState)
 
-        | CanBeInserted c                   -> areasToRender <- toRenderTextAndStatus
-                                               textArea.PK_NormalFillWithChar c
-                                               NextMode (NormalMode NormalMainState)
-
-        | _                                 -> areasToRender <- toRenderNothing
-                                               NoChange
-
-    (result, areasToRender)
+    | _                                 -> NoChange
 
 let private dispatchNormalGoTo (textArea: TextArea) key isExtending =
-    let mutable areasToRender = toRenderStatus
+    match key with
+    | NoModif InputKey.Escape           -> NextMode (NormalMode NormalMainState)
 
-    let result =
-        match key with
-        | NoModif InputKey.Escape           -> NextMode (NormalMode NormalMainState)
+    | _ when textArea.PK_NormalGoTo key isExtending
+                                        -> NextMode (NormalMode NormalMainState)
 
-        | _ when textArea.PK_NormalGoTo key isExtending
-                                            -> areasToRender <- toRenderTextAndStatus
-                                               NextMode (NormalMode NormalMainState)
-
-        | _                                 -> areasToRender <- toRenderNothing
-                                               NoChange
-
-    (result, areasToRender)
+    | _                                 -> NoChange
 
 let private dispatchNormalView (textArea: TextArea) key =
-    let mutable areasToRender = toRenderStatus
+    match key with
+    | NoModif InputKey.Escape           -> NextMode (NormalMode NormalMainState)
 
-    let result =
-        match key with
-        | NoModif InputKey.Escape           -> NextMode (NormalMode NormalMainState)
+    | _ when textArea.PK_NormalView key -> NextMode (NormalMode NormalMainState)
 
-        | _ when textArea.PK_NormalView key -> areasToRender <- toRenderTextAndStatus
-                                               NextMode (NormalMode NormalMainState)
-
-        | _                                 -> areasToRender <- toRenderNothing
-                                               NoChange
-
-    (result, areasToRender)
+    | _                                 -> NoChange
 
 let private dispatchInsertMain (textArea: TextArea) key =
-    let mutable areasToRender = toRenderTextAndStatus
+    match key with
+    | NoModif      InputKey.Escape      -> textArea.ClearCompletions ()
+                                           NextMode (NormalMode NormalMainState)
 
-    let result =
-        match key with
-        | NoModif      InputKey.Escape      -> areasToRender <- toRenderStatus
-                                               textArea.ClearCompletions ()
-                                               NextMode (NormalMode NormalMainState)
+    | OptShiftCtrl InputKey.R s         -> textArea.ClearCompletions ()
+                                           NextMode (InsertMode (InsertPasteState s))
 
-        | OptShiftCtrl InputKey.R s         -> areasToRender <- toRenderStatus
-                                               textArea.ClearCompletions ()
-                                               NextMode (InsertMode (InsertPasteState s))
+    | _ when textArea.PK_Insert key     -> textArea.ClearCompletions ()
+                                           KeepMode
 
-        | _ when textArea.PK_Insert key     -> textArea.ClearCompletions ()
-                                               KeepMode
+    | _ when textArea.PK_Completion key -> KeepMode
 
-        | _ when textArea.PK_Completion key -> let isInCompletion' = textArea.IsInCompletion ()
-                                               areasToRender <-
-                                                   if isInCompletion' then
-                                                       toRenderText + toRenderTextCompletions
-                                                   else
-                                                       toRenderTextAndStatus
-                                               KeepMode
-
-        | _                                 -> areasToRender <- toRenderNothing
-                                               NoChange
-
-    (result, areasToRender)
+    | _                                 -> NoChange
 
 let private dispatchInsertPaste (textArea: TextArea) key isUpper =
-    let mutable areasToRender = toRenderStatus
+    match key with
+    | NoModif InputKey.Escape           -> NextMode (InsertMode InsertMainState)
 
-    let result =
-        match key with
-        | NoModif InputKey.Escape           -> NextMode (InsertMode InsertMainState)
+    | CanBeInserted c                   -> textArea.PK_InsertPaste isUpper c
+                                           NextMode (InsertMode InsertMainState)
 
-        | CanBeInserted c                   -> areasToRender <- toRenderTextAndStatus
-                                               textArea.PK_InsertPaste isUpper c
-                                               NextMode (InsertMode InsertMainState)
-
-        | _                                 -> areasToRender <- toRenderNothing
-                                               NoChange
-
-    (result, areasToRender)
+    | _                                 -> NoChange
 
 let private dispatchPromptNormalMain
     (userMessages: UserMessages)
     (textArea: TextArea) (prompt: Prompt) (registers: Registers)
     promptType key =
 
-    // State indicators are in Prompt, a message to clear may be in Status.
-    let mutable areasToRender = toRenderPromptAndStatus
+    match key with
+    | OptShift    InputKey.Escape s     -> leavePrompt prompt textArea promptType true s
+                                           NextMode (NormalMode NormalMainState)
 
-    let result =
-        match key with
-        | OptShift    InputKey.Escape s     -> areasToRender <- toRenderStatus
-                                               leavePrompt prompt textArea promptType true s
-                                               NextMode (NormalMode NormalMainState)
+    | OptShift    InputKey.Enter s      -> let promptLine = charsToString prompt.Line
+                                           let isCurrentFromHistory = prompt.IsCurrentFromHistory
+                                           leavePrompt prompt textArea promptType false s
+                                           let toExit =
+                                               executePrompt userMessages textArea registers promptType
+                                                             promptLine isCurrentFromHistory s
+                                           if toExit then Exit else NextMode (NormalMode NormalMainState)
 
-        | OptShift    InputKey.Enter s      -> areasToRender <- toRenderTextAndStatus
-                                               let promptLine = charsToString prompt.Line
-                                               let isCurrentFromHistory = prompt.IsCurrentFromHistory
-                                               leavePrompt prompt textArea promptType false s
-                                               let toExit =
-                                                   executePrompt userMessages textArea registers promptType
-                                                                 promptLine isCurrentFromHistory s
-                                               if toExit then Exit else NextMode (NormalMode NormalMainState)
+    | OptShift    InputKey.G s          -> NextMode (PromptNormalMode (promptType, PromptGoToState s))
 
-        | OptShift    InputKey.G s          -> NextMode (PromptNormalMode (promptType, PromptGoToState s))
+    | OptShiftAlt InputKey.F s          -> NextMode (promptFindChar promptType s LeftToCharState    )
+    | OptShiftAlt InputKey.T s          -> NextMode (promptFindChar promptType s LeftUntilCharState )
+    | OptShift    InputKey.F s          -> NextMode (promptFindChar promptType s RightToCharState   )
+    | OptShift    InputKey.T s          -> NextMode (promptFindChar promptType s RightUntilCharState)
 
-        | OptShiftAlt InputKey.F s          -> NextMode (promptFindChar promptType s LeftToCharState    )
-        | OptShiftAlt InputKey.T s          -> NextMode (promptFindChar promptType s LeftUntilCharState )
-        | OptShift    InputKey.F s          -> NextMode (promptFindChar promptType s RightToCharState   )
-        | OptShift    InputKey.T s          -> NextMode (promptFindChar promptType s RightUntilCharState)
+    | NoModif     InputKey.R            -> NextMode (PromptNormalMode (promptType, PromptFillWithCharState))
 
-        | NoModif     InputKey.R            -> NextMode (PromptNormalMode (promptType, PromptFillWithCharState))
+    | NoModif     InputKey.Apostrophe   -> NextMode (promptSelectRegister promptType false)
+    | NoModif     InputKey.Quotation    -> NextMode (promptSelectRegister promptType true )
 
-        | NoModif     InputKey.Apostrophe   -> NextMode (promptSelectRegister promptType false)
-        | NoModif     InputKey.Quotation    -> NextMode (promptSelectRegister promptType true )
+    | Alt         InputKey.Z            -> textArea.SwitchToPriSearch ()
+                                           KeepMode
 
-        | Alt         InputKey.Z            -> areasToRender <- toRenderStatus
-                                               textArea.SwitchToPriSearch ()
-                                               KeepMode
+    | NoModif     InputKey.Z            -> textArea.ToggleSndSearch ()
+                                           KeepMode
 
-        | NoModif     InputKey.Z            -> areasToRender <- toRenderStatus
-                                               textArea.ToggleSndSearch ()
-                                               KeepMode
+    | _ when prompt.PK_NormalMain key   -> KeepMode
 
-        | _ when prompt.PK_NormalMain key   -> areasToRender <- toRenderPromptAndStatus
-                                               KeepMode
-                                               
-        | _ when prompt.PK_History key      -> areasToRender <- toRenderPromptAndStatus
-                                               KeepMode
+    | _ when prompt.PK_History key      -> KeepMode
 
-        | _ when prompt.PK_NormalMain_BeforeInsert key
-                                            -> areasToRender <- toRenderPromptAndStatus
-                                               NextMode (PromptInsertMode (promptType, PromptInsertMainState))
+    | _ when prompt.PK_NormalMain_BeforeInsert key
+                                        -> NextMode (PromptInsertMode (promptType, PromptInsertMainState))
 
-        | _                                 -> areasToRender <- toRenderNothing
-                                               NoChange
-
-    (result, areasToRender)
+    | _                                 -> NoChange
 
 let private dispatchPromptNormalRegister (prompt: Prompt) promptType key state =
-    let mutable areasToRender = toRenderPrompt
+    match state with
 
-    let result =
-        match state with
+    | ToSelectRegisterState isUpper
+     -> match key with
+        | NoModif InputKey.Escape       -> NextMode (PromptNormalMode (promptType, PromptNormalMainState))
 
-        | ToSelectRegisterState isUpper
-         -> match key with
-            | NoModif InputKey.Escape       -> NextMode (PromptNormalMode (promptType, PromptNormalMainState))
+        | IsRegisterChar c              -> NextMode (promptSelectedRegister promptType isUpper c)
 
-            | IsRegisterChar c              -> NextMode (promptSelectedRegister promptType isUpper c)
+        | _                             -> NoChange
 
-            | _                             -> areasToRender <- toRenderNothing
-                                               NoChange
+    | SelectedRegisterState (isUpper, c)
+     -> match key with
+        | NoModif InputKey.Escape       -> NextMode (PromptNormalMode (promptType, PromptNormalMainState))
+        | NoModif InputKey.Backspace    -> NextMode (promptSelectRegister promptType isUpper)
 
-        | SelectedRegisterState (isUpper, c)
-         -> match key with
-            | NoModif InputKey.Escape       -> NextMode (PromptNormalMode (promptType, PromptNormalMainState))
-            | NoModif InputKey.Backspace    -> NextMode (promptSelectRegister promptType isUpper)
+        | _ when prompt.PK_NormalRegister key (SelectedRegister (isUpper, c))
+                                        -> NextMode (PromptNormalMode (promptType, PromptNormalMainState))
 
-            | _ when prompt.PK_NormalRegister key (SelectedRegister (isUpper, c))
-                                            -> NextMode (PromptNormalMode (promptType, PromptNormalMainState))
+        | _ when prompt.PK_NormalRegister_BeforeInsert key (SelectedRegister (isUpper, c))
+                                        -> NextMode (PromptInsertMode (promptType, PromptInsertMainState))
 
-            | _ when prompt.PK_NormalRegister_BeforeInsert key (SelectedRegister (isUpper, c))
-                                            -> NextMode (PromptInsertMode (promptType, PromptInsertMainState))
-
-            | _                             -> areasToRender <- toRenderNothing
-                                               NoChange
-
-    (result, areasToRender)
+        | _                             -> NoChange
 
 let private dispatchPromptNormalFindChar (prompt: Prompt) promptType key isExtending state =
-    let mutable areasToRender = toRenderPrompt
+    match key with
+    | NoModif InputKey.Escape           -> NextMode (PromptNormalMode (promptType, PromptNormalMainState))
 
-    let result =
-        match key with
-        | NoModif InputKey.Escape           -> NextMode (PromptNormalMode (promptType, PromptNormalMainState))
+    | CanBeInserted c                   -> prompt.PK_NormalFindChar
+                                               c isExtending state
+                                           NextMode (PromptNormalMode (promptType, PromptNormalMainState))
 
-        | CanBeInserted c                   -> prompt.PK_NormalFindChar
-                                                   c isExtending state
-                                               NextMode (PromptNormalMode (promptType, PromptNormalMainState))
-
-        | _                                 -> areasToRender <- toRenderNothing
-                                               NoChange
-
-    (result, areasToRender)
+    | _                                 -> NoChange
 
 let private dispatchPromptNormalFillWithChar (prompt: Prompt) promptType key =
-    let mutable areasToRender = toRenderPrompt
+    match key with
+    | NoModif InputKey.Escape           -> NextMode (PromptNormalMode (promptType, PromptNormalMainState))
 
-    let result =
-        match key with
-        | NoModif InputKey.Escape           -> NextMode (PromptNormalMode (promptType, PromptNormalMainState))
+    | CanBeInserted c                   -> prompt.PK_NormalFillWithChar c
+                                           NextMode (PromptNormalMode (promptType, PromptNormalMainState))
 
-        | CanBeInserted c                   -> prompt.PK_NormalFillWithChar c
-                                               NextMode (PromptNormalMode (promptType, PromptNormalMainState))
-
-        | _                                 -> areasToRender <- toRenderNothing
-                                               NoChange
-
-    (result, areasToRender)
+    | _                                 -> NoChange
 
 let private dispatchPromptNormalGoTo (prompt: Prompt) promptType key isExtending =
-    let mutable areasToRender = toRenderPrompt
+    match key with
+    | NoModif InputKey.Escape           -> NextMode (PromptNormalMode (promptType, PromptNormalMainState))
 
-    let result =
-        match key with
-        | NoModif InputKey.Escape           -> NextMode (PromptNormalMode (promptType, PromptNormalMainState))
+    | _ when prompt.PK_NormalGoTo key isExtending
+                                        -> NextMode (PromptNormalMode (promptType, PromptNormalMainState))
 
-        | _ when prompt.PK_NormalGoTo key isExtending
-                                            -> NextMode (PromptNormalMode (promptType, PromptNormalMainState))
-
-        | _                                 -> areasToRender <- toRenderNothing
-                                               NoChange
-
-    (result, areasToRender)
+    | _                                 -> NoChange
 
 let private dispatchPromptInsertMain
     (userMessages: UserMessages)
     (textArea: TextArea) (prompt: Prompt) (registers: Registers)
     promptType key =
 
-    let mutable areasToRender = toRenderPromptAndStatus
+    match key with
+    | Alt          InputKey.Q           -> prompt.ClearCompletions ()
+                                           NextMode (PromptNormalMode (promptType, PromptNormalMainState))
 
-    let result =
-        match key with
-        | Alt          InputKey.Q           -> prompt.ClearCompletions ()
-                                               NextMode (PromptNormalMode (promptType, PromptNormalMainState))
+    | OptShiftCtrl InputKey.R s         -> prompt.ClearCompletions ()
+                                           NextMode (PromptInsertMode (promptType, (PromptInsertPasteState s)))
 
-        | OptShiftCtrl InputKey.R s         -> prompt.ClearCompletions ()
-                                               NextMode (PromptInsertMode (promptType, (PromptInsertPasteState s)))
+    | OptShift     InputKey.Escape s    -> prompt.ClearCompletions ()
+                                           leavePrompt prompt textArea promptType true s
+                                           NextMode (NormalMode NormalMainState)
 
-        | OptShift     InputKey.Escape s    -> areasToRender <- toRenderStatus
-                                               prompt.ClearCompletions ()
-                                               leavePrompt prompt textArea promptType true s
-                                               NextMode (NormalMode NormalMainState)
+    | OptShift     InputKey.Enter s     -> let promptLine = charsToString prompt.Line
+                                           let isCurrentFromHistory = prompt.IsCurrentFromHistory
+                                           prompt.ClearCompletions ()
+                                           leavePrompt prompt textArea promptType false s
+                                           let toExit =
+                                               executePrompt userMessages textArea registers promptType
+                                                             promptLine isCurrentFromHistory s
+                                           if toExit then Exit else NextMode (NormalMode NormalMainState)
 
-        | OptShift     InputKey.Enter s     -> areasToRender <- toRenderTextAndStatus
-                                               let promptLine = charsToString prompt.Line
-                                               let isCurrentFromHistory = prompt.IsCurrentFromHistory
-                                               prompt.ClearCompletions ()
-                                               leavePrompt prompt textArea promptType false s
-                                               let toExit =
-                                                   executePrompt userMessages textArea registers promptType
-                                                                 promptLine isCurrentFromHistory s
-                                               if toExit then Exit else NextMode (NormalMode NormalMainState)
+    | _ when prompt.PK_Insert key       -> prompt.ClearCompletions ()
+                                           KeepMode
 
-        | _ when prompt.PK_Insert key       -> prompt.ClearCompletions ()
-                                               KeepMode
+    | _ when prompt.PK_History key      -> prompt.ClearCompletions ()
+                                           KeepMode
 
-        | _ when prompt.PK_History key      -> prompt.ClearCompletions ()
-                                               KeepMode
+    | _ when prompt.PK_Completion key   -> KeepMode
 
-        | _ when prompt.PK_Completion key   -> let isInCompletion' = prompt.IsInCompletion ()
-                                               areasToRender <-
-                                                   if isInCompletion' then
-                                                       toRenderPrompt + toRenderPromptCompletions
-                                                   else
-                                                       toRenderPromptAndStatus
-                                               KeepMode
-
-        | _                                 -> areasToRender <- toRenderNothing
-                                               NoChange
-
-    (result, areasToRender)
+    | _                                 -> NoChange
 
 let private dispatchPromptInsertPaste (prompt: Prompt) promptType key isUpper =
+    match key with
+    | NoModif InputKey.Escape           -> NextMode (PromptInsertMode (promptType, PromptInsertMainState))
 
-    let mutable areasToRender = toRenderPrompt
+    | CanBeInserted c                   -> prompt.PK_InsertPaste isUpper c
+                                           NextMode (PromptInsertMode (promptType, PromptInsertMainState))
 
-    let result =
-        match key with
-        | NoModif InputKey.Escape           -> NextMode (PromptInsertMode (promptType, PromptInsertMainState))
-
-        | CanBeInserted c                   -> prompt.PK_InsertPaste isUpper c
-                                               NextMode (PromptInsertMode (promptType, PromptInsertMainState))
-
-        | _                                 -> areasToRender <- toRenderNothing
-                                               NoChange
-
-    (result, areasToRender)
+    | _                                 -> NoChange
 
 /// Dispatches single key to textArea or prompt according to mode.
 let dispatchKey userMessages textArea prompt registers mode key =
