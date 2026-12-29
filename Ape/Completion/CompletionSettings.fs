@@ -21,21 +21,27 @@ let check_setUnset (argsMap: ArgsMap) =
     | _
         -> true
 
-let complete_setUnset_scope _context (argsMap: ArgsMap) (argInCompl: StringInCompl) =
+let complete_setUnset_scope
+    _context (argsMap: ArgsMap) (onlyStartingWith: bool) (argInCompl: StringInCompl) =
+
     if check_setUnset argsMap then
         Settings.scopeStrings
-        |> keepArgsStartingWith argInCompl
+        |> keepArgsContaining onlyStartingWith argInCompl
     else
         noCompletions
 
-let complete_setUnset_name _context (argsMap: ArgsMap) (argInCompl: StringInCompl) =
+let complete_setUnset_name
+    _context (argsMap: ArgsMap) (onlyStartingWith: bool) (argInCompl: StringInCompl) =
+
     if check_setUnset argsMap then
         Settings.nameStrings
-        |> keepArgsStartingWith argInCompl
+        |> keepArgsContaining onlyStartingWith argInCompl
     else
         noCompletions
 
-let complete_set_value _context (argsMap: ArgsMap) (argInCompl: StringInCompl) =
+let complete_set_value
+    _context (argsMap: ArgsMap) (onlyStartingWith: bool) (argInCompl: StringInCompl) =
+
     if check_setUnset argsMap then
         let nameString = argsMap["name"] |> Option.get
         let nameResult = Settings.parseName nameString
@@ -44,22 +50,22 @@ let complete_set_value _context (argsMap: ArgsMap) (argInCompl: StringInCompl) =
         match name with
         | Settings.Name.colorScheme ->
             ColorUtils.schemesArray
-            |> keepArgsStartingWith argInCompl
+            |> keepArgsContaining onlyStartingWith argInCompl
 
         | Settings.Name.encoding    ->
-            getSuggestedEncodings argInCompl
+            getSuggestedEncodings onlyStartingWith argInCompl
 
         | _ ->
             match Settings.specsMap[name] with
             | Settings.Bools   _ ->
                 seq { "false"; "true" }
-                |> keepArgsStartingWith argInCompl
+                |> keepArgsContaining onlyStartingWith argInCompl
             | Settings.FileFormats _ ->
                 FileUtils.fileFormatsArray
-                |> keepArgsStartingWith argInCompl
+                |> keepArgsContaining onlyStartingWith argInCompl
             | Settings.ClipboardTypes _ ->
                 ConsoleInterop_Common.clipboardTypesArray
-                |> keepArgsStartingWith argInCompl
+                |> keepArgsContaining onlyStartingWith argInCompl
             | Settings.Ints    _ ->
                 seq { ForList "#int" }
             | Settings.Strings _ ->
@@ -81,9 +87,11 @@ let complete_unset: CompleteFun list = [
 
 // get
 
-let complete_get_name _context (_argsMap: ArgsMap) (argInCompl: StringInCompl) =
+let complete_get_name
+    _context (_argsMap: ArgsMap) (onlyStartingWith: bool) (argInCompl: StringInCompl) =
+
     Settings.nameStrings
-    |> keepArgsStartingWith argInCompl
+    |> keepArgsContaining onlyStartingWith argInCompl
 
 let complete_get: CompleteFun list = [
     complete_get_name

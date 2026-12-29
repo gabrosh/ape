@@ -37,11 +37,11 @@ type CompletionItems (
         myContextRef.Subscribe handleContextChanged
 
     /// Tries to set the completion sequence according to itemsToComplete.
-    member this.TrySet (itemsToComplete: (Chars * Position) seq) =
+    member this.TrySet (onlyStartingWith: bool) (itemsToComplete: (Chars * Position) seq) =
         if myItems.Count <> 0 then
             invalidOp "TrySet not preceded by Clear"
 
-        match myGetCompletionsFun itemsToComplete with
+        match myGetCompletionsFun onlyStartingWith itemsToComplete with
         | Ok (stringInCompl, completions) ->
             myItems <- ResizeArray (seq {
                 yield  (Completed stringInCompl.orig)
@@ -62,6 +62,16 @@ type CompletionItems (
     /// Returns true if the completion is activated.
     member _.IsInCompletion () =
         myCurrent <> (0, 0)
+
+    /// Returns the first item from the completion sequence.
+    member this.GetFirst () =
+        if myCurrent <> (0, 0) then
+            let previous = myCurrent
+            myCurrent <- (0, 0)
+            Some (this.GetResultLine previous)
+
+        else
+            None
 
     /// Returns the next item from the completion sequence.
     member this.GetNext () =
@@ -93,14 +103,22 @@ type CompletionItems (
 
         elif subCurrent > 0 then
             let previous = myCurrent
-            myCurrent <- (current, subCurrent - 1)
-            Some (this.GetResultLine previous)
+            let newCurrent = (current, subCurrent - 1)
+            if newCurrent <> (0, 0) then
+                myCurrent <- newCurrent
+                Some (this.GetResultLine previous)
+            else
+                None
 
         elif current > 0 then
             let previous = myCurrent
             let next = current - 1
-            myCurrent <- (next, getSubItemsCount myItems[next] - 1)
-            Some (this.GetResultLine previous)
+            let newCurrent = (next, getSubItemsCount myItems[next] - 1)
+            if newCurrent <> (0, 0) then
+                myCurrent <- newCurrent
+                Some (this.GetResultLine previous)
+            else
+                None
 
         else
             None

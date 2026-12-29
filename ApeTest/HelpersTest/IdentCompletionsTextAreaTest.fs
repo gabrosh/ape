@@ -21,14 +21,19 @@ type IdentCompletionsTextAreaTest () =
 
     // initialization
 
-    let init lineStr cursor =
+    let initAux onlyStartingWith lineStr cursor =
         myLines <- Lines [
             stringToChars lineStr
             stringToChars "true"
+            stringToChars "t"
+            stringToChars "eurt"
         ]
-        myCompletions.TrySet [
+        myCompletions.TrySet onlyStartingWith [
             stringToChars lineStr, cursor
         ]
+
+    let init              = initAux true
+    let initForContaining = initAux false
 
     // simple assertions
 
@@ -57,47 +62,57 @@ type IdentCompletionsTextAreaTest () =
     member _.TearDown () =
         myCompletions.Clear ()
 
-    // GetNext, GetPrevious, IsInCompletion ------------------------------------
+    // GetNext, GetPrevious, GetFirst, IsInCompletion --------------------------
 
     [<Test>]
-    member _.GetNext_GetPrevious_atEndOfLine () =
+    member _.GetNext_GetPrevious_GetFirst_atEndOfLine () =
         init "e t" { line = 0; char = 3 }
 
         assertNotInCompletion ()
-
+        assertResult (Some (1, "t"   )) (myCompletions.GetNext     ())
+        assertInCompletion    ()
         assertResult (Some (1, "true")) (myCompletions.GetNext     ())
-
-        assertInCompletion    ()
-
         assertResult (None            ) (myCompletions.GetNext     ())
-
         assertInCompletion    ()
-
         assertResult (Some (4, "t"   )) (myCompletions.GetPrevious ())
-
+        assertResult (None            ) (myCompletions.GetPrevious ())
+        assertInCompletion    ()
+        assertResult (Some (1, "t"   )) (myCompletions.GetFirst    ())
         assertNotInCompletion ()
 
-        assertResult (None            ) (myCompletions.GetPrevious ())
-
     [<Test>]
-    member _.GetNext_GetPrevious_insideLine () =
+    member _.GetNext_GetPrevious_GetFirst_insideLine () =
         init "e t x" { line = 0; char = 3 }
 
         assertNotInCompletion ()
-
+        assertResult (Some (1, "t"   )) (myCompletions.GetNext     ())
+        assertInCompletion    ()
         assertResult (Some (1, "true")) (myCompletions.GetNext     ())
-
-        assertInCompletion    ()
-
         assertResult (None            ) (myCompletions.GetNext     ())
-
         assertInCompletion    ()
-
         assertResult (Some (4, "t"   )) (myCompletions.GetPrevious ())
-
+        assertResult (None            ) (myCompletions.GetPrevious ())
+        assertInCompletion    ()
+        assertResult (Some (1, "t"   )) (myCompletions.GetFirst    ())
         assertNotInCompletion ()
 
+    [<Test>]
+    member _.GetNext_GetPrevious_GetFirst_forContaining () =
+        initForContaining "e t" { line = 0; char = 3 }
+
+        assertNotInCompletion ()
+        assertResult (Some (1, "t"   )) (myCompletions.GetNext     ())
+        assertInCompletion    ()
+        assertResult (Some (1, "true")) (myCompletions.GetNext     ())
+        assertResult (Some (4, "eurt")) (myCompletions.GetNext     ())
+        assertResult (None            ) (myCompletions.GetNext     ())
+        assertInCompletion    ()
+        assertResult (Some (4, "true")) (myCompletions.GetPrevious ())
+        assertResult (Some (4, "t"   )) (myCompletions.GetPrevious ())
         assertResult (None            ) (myCompletions.GetPrevious ())
+        assertInCompletion    ()
+        assertResult (Some (1, "t"   )) (myCompletions.GetFirst    ())
+        assertNotInCompletion ()
 
     [<Test>]
     member _.GetPrevious_without_GetNext () =
@@ -125,8 +140,16 @@ type IdentCompletionsTextAreaTest () =
 
         let s, offset, length = myCompletions.GetCompletionsRow ()
 
-        Assert.AreEqual ("true", s)
+        Assert.AreEqual ("t true", s)
         Assert.AreEqual (0, offset)
+        Assert.AreEqual (1, length)
+
+        myCompletions.GetNext () |> ignore
+
+        let s, offset, length = myCompletions.GetCompletionsRow ()
+
+        Assert.AreEqual ("t true", s)
+        Assert.AreEqual (2, offset)
         Assert.AreEqual (4, length)
 
     // Clear -------------------------------------------------------------------

@@ -127,14 +127,16 @@ let private getFilePathCompletions (argInCompl: StringInCompl) =
 
 // execCfg
 
-let complete_execCfg_cfgName _context (_argsMap: ArgsMap) (argInCompl: StringInCompl) =
+let complete_execCfg_cfgName
+    _context (_argsMap: ArgsMap) (onlyStartingWith: bool) (argInCompl: StringInCompl) =
+
     IO.Directory.EnumerateFiles (
         cfgFilesDir, "*" + cfgFileExt
     )
     |> Seq.map (
         fun filePath -> IO.Path.GetFileNameWithoutExtension filePath
     )
-    |> keepArgsStartingWith argInCompl
+    |> keepArgsContaining onlyStartingWith argInCompl
 
 let complete_execCfg: CompleteFun list = [
     complete_execCfg_cfgName
@@ -142,7 +144,9 @@ let complete_execCfg: CompleteFun list = [
 
 // write, write!
 
-let complete_writeAux_filePath _context (_argsMap: ArgsMap) (argInCompl: StringInCompl) =
+let complete_writeAux_filePath
+    _context (_argsMap: ArgsMap) (_onlyStartingWith: bool) (argInCompl: StringInCompl) =
+
     getFilePathCompletions argInCompl
 
 let complete_writeAux: CompleteFun list = [
@@ -168,20 +172,26 @@ let check_editView (argsMap: ArgsMap) =
     | _
         -> true
 
-let complete_editViewExtract_strictEncoding _context (argsMap: ArgsMap) (argInCompl: StringInCompl) =
+let complete_editViewExtract_strictEncoding
+    _context (argsMap: ArgsMap) (onlyStartingWith: bool) (argInCompl: StringInCompl) =
+
     if check_editView argsMap then
         seq { "false"; "true" }
-        |> keepArgsStartingWith argInCompl
+        |> keepArgsContaining onlyStartingWith argInCompl
     else
         noCompletions
 
-let complete_editViewExtract_encoding _context (argsMap: ArgsMap) (argInCompl: StringInCompl) =
+let complete_editViewExtract_encoding
+    _context (argsMap: ArgsMap) (onlyStartingWith: bool) (argInCompl: StringInCompl) =
+
     if check_editView argsMap then
-        getSuggestedEncodings argInCompl
+        getSuggestedEncodings onlyStartingWith argInCompl
     else
         noCompletions
 
-let complete_editViewExtract_filePath _context (argsMap: ArgsMap) (argInCompl: StringInCompl) =
+let complete_editViewExtract_filePath
+    _context (argsMap: ArgsMap) (_onlyStartingWith: bool) (argInCompl: StringInCompl) =
+
     if check_editView argsMap then
         getFilePathCompletions argInCompl
     else
@@ -202,7 +212,9 @@ let complete_extractBang = complete_editViewExtract
 
 // bufferName
 
-let complete_bufferName_bufferName _context (_argsMap: ArgsMap) (_argInCompl: StringInCompl) =
+let complete_bufferName_bufferName
+    _context (_argsMap: ArgsMap) (_onlyStartingWith: bool) (_argInCompl: StringInCompl) =
+
     seq { ForList "#bufferName" }
 
 let complete_bufferName: CompleteFun list = [

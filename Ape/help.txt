@@ -144,6 +144,7 @@ p    <c-R>{regName}  paste uppercase register {regName} before cursor
 
 p    <c-n>           switch to next completion
 p    <c-p>           switch to previous completion
+p    <c-sp>          start extended completion
 
 Normal mode prefixes:
 
@@ -338,6 +339,7 @@ Prompt Insert mode:
 
      <c-n>, <tab>    switch to next completion
      <c-p>, <s-tab>  switch to previous completion
+     <c-sp>          start extended completion
 
 
 Commands -----------------------------------------------------------------------

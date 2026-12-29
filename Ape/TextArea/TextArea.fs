@@ -438,11 +438,25 @@ type TextArea (
 
     member this.PK_Completion key =
         match key with
-        | Ctrl InputKey.N ->
+        | NoModif InputKey.Escape ->
+            if this.IsInCompletion () then
+                this.GoToFirstInCompletion ()
+                this.ClearCompletions ()
+                true
+            else
+                false
+        | Ctrl InputKey.N         ->
+            if not (this.IsInCompletion ()) then
+                this.TrySetCompletion true
             this.GoToNextInCompletion ()
             true
-        | Ctrl InputKey.P ->
+        | Ctrl InputKey.P         ->
             this.GoToPreviousInCompletion ()
+            true
+        | Ctrl InputKey.Spacebar  ->
+            if not (this.IsInCompletion ()) then
+                this.TrySetCompletion false
+                this.GoToNextInCompletion ()
             true
 
         | _ -> false
@@ -862,16 +876,21 @@ type TextArea (
     member _.IsInCompletion () =
         myCompletions.IsInCompletion ()
 
-    member private this.GoToNextInCompletion () =
-        if not (this.IsInCompletion ()) then
-            myCompletions.TrySet (
-                seq {
-                    for selection in myBuffer.Selections.Items do
-                        let cursor = selection.Cursor
-                        myBuffer.Lines[cursor.line], cursor
-                }
-            )
+    member private this.TrySetCompletion onlyStartingWith =
+        myCompletions.TrySet onlyStartingWith (
+            seq {
+                for selection in myBuffer.Selections.Items do
+                    let cursor = selection.Cursor
+                    myBuffer.Lines[cursor.line], cursor
+            }
+        )
 
+    member private this.GoToFirstInCompletion () =
+        this.GoToInCompletion (
+            fun () -> myCompletions.GetFirst ()
+        )
+
+    member private this.GoToNextInCompletion () =
         this.GoToInCompletion (
             fun () -> myCompletions.GetNext ()
         )
@@ -905,8 +924,7 @@ type TextArea (
         myCompletions.GetCompletionsRow ()
 
     member _.ClearCompletions () =
-        if myCompletions.IsInCompletion () then
-            myCompletions.Clear ()
+        myCompletions.Clear ()
 
     // IDisposable
 

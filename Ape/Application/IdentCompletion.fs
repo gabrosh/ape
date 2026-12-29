@@ -1,6 +1,8 @@
 ﻿module IdentCompletion
 
+open System
 open System.Collections.Generic
+open System.Linq
 
 open CharCategories
 open CompletionUtils
@@ -89,7 +91,7 @@ let private checkItems (items: (Chars * Position) seq) =
     else
         None
 
-let private getIdentCompletions
+let private getIdentCompletionsStartingWith
     (lines: Lines) (identInCompl: string) (toSkip: HashSet<Position>) =
 
     let stringsSet = HashSet<string> ()
@@ -112,18 +114,57 @@ let private getIdentCompletions
 
     sr.FinishProcessing ()
 
-    let result = ResizeArray<Completion> stringsSet.Count
+    let result = ResizeArray<string> stringsSet.Count
 
     for s in stringsSet do
-        result.Add (Completed s)
-    result.Sort ()
+        result.Add s
+    result.Sort StringComparer.CurrentCulture
 
-    result
+    result.Select(Completed).ToList()
+
+let private getIdentCompletionsContaining
+    (lines: Lines) (identInCompl: string) (toSkip: HashSet<Position>) =
+
+    let stringsSet = HashSet<string> ()
+
+    let regex =
+        if identInCompl.Length <> 0 then
+            @"\b\w*" + identInCompl + @"\w*"
+        else
+            @"\b\w+"
+
+    let regexObject = Regex (
+        regex, RegexOptions.Compiled ||| RegexOptions.IgnoreCase
+    )
+
+    let sr = SimpleRegex.AddMatchesAsStringsSet (regexObject, toSkip)
+    sr.Init stringsSet
+
+    for line, chars in lines |> Seq.indexed do
+        sr.ProcessLine line chars |> ignore
+
+    sr.FinishProcessing ()
+
+    let result1 = ResizeArray<string> stringsSet.Count
+    let result2 = ResizeArray<string> stringsSet.Count
+
+    for s in stringsSet do
+        let resultForAdd =
+            if s.StartsWith (identInCompl, StringComparison.OrdinalIgnoreCase) then
+                result1
+            else
+                result2
+        resultForAdd.Add s
+
+    result1.Sort StringComparer.CurrentCulture
+    result2.Sort StringComparer.CurrentCulture
+
+    result1.Concat(result2).Select(Completed).ToList()
 
 /// Returns string in completion and possible completions for given items to complete.
 let getCompletions
     (isFromPrompt: bool) (getLinesFun: unit -> Lines)
-    (itemsToComplete: (Chars * Position) seq) =
+    (onlyStartingWith: bool) (itemsToComplete: (Chars * Position) seq) =
 
     match checkItems itemsToComplete with
     | Some (identInCompl, positionsSet) ->
@@ -133,7 +174,10 @@ let getCompletions
         let toSkip = positionsSet
 
         let identCompletions =
-            getIdentCompletions (getLinesFun ()) identInCompl toSkip
+            if onlyStartingWith then
+                getIdentCompletionsStartingWith (getLinesFun ()) identInCompl toSkip
+            else
+                getIdentCompletionsContaining (getLinesFun ()) identInCompl toSkip
 
         let stringInCompl = {
             quoteType = NotQuoted

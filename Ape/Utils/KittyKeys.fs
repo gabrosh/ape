@@ -241,6 +241,13 @@ let private getKittyModifierFun_HandleSHNL (modifs: KittyModifiers) =
     let func, _ = kittyModifierFuns[modifs']
     func
 
+let private getKittyModifierFun_ClearCLNL (modifs: KittyModifiers) =
+    let modifs' =
+        modifs |> clear (KittyModifiers.Caps_lock ||| KittyModifiers.Num_lock)
+
+    let func, _ = kittyModifierFuns[modifs']
+    func
+
 let private getKittyModifierFun_ClearShiftCLNL (modifs: KittyModifiers) =
     let modifs' =
         modifs |> clear (KittyModifiers.Caps_lock ||| KittyModifiers.Num_lock)
@@ -413,7 +420,10 @@ let private recognizeSymbolEscaped (kittyKey: KittyKey) =
       } ->
         let found, inputKey = symbolToInputKey.TryGetValue keyChar
         if found then
-            Some (getKittyModifierFun_ClearShiftCLNL modifs inputKey)
+            if keyChar = ' ' then
+                Some (getKittyModifierFun_ClearCLNL modifs inputKey)
+            else
+                Some (getKittyModifierFun_ClearShiftCLNL modifs inputKey)
         else
             None
     | _ ->

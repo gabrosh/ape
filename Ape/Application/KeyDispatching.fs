@@ -292,7 +292,9 @@ let private dispatchNormalView (textArea: TextArea) key =
 
 let private dispatchInsertMain (textArea: TextArea) key =
     match key with
-    | NoModif      InputKey.Escape      -> textArea.ClearCompletions ()
+    | NoModif      InputKey.Escape
+        when not (textArea.IsInCompletion ())
+                                        -> textArea.ClearCompletions ()
                                            NextMode (NormalMode NormalMainState)
 
     | OptShiftCtrl InputKey.R s         -> textArea.ClearCompletions ()
@@ -422,7 +424,9 @@ let private dispatchPromptInsertMain
     | OptShiftCtrl InputKey.R s         -> prompt.ClearCompletions ()
                                            NextMode (PromptInsertMode (promptType, (PromptInsertPasteState s)))
 
-    | OptShift     InputKey.Escape s    -> prompt.ClearCompletions ()
+    | OptShift     InputKey.Escape s
+        when not (prompt.IsInCompletion ())
+                                        -> prompt.ClearCompletions ()
                                            leavePrompt prompt textArea promptType true s
                                            NextMode (NormalMode NormalMainState)
 

@@ -78,10 +78,10 @@ let private commandsMap : CommandsMap =
 // command completion
 
 /// Returns string in completion and possible completions for given command in completion.
-let private getCommandCompletions (commandInCompl: string) =
+let private getCommandCompletions (onlyStartingWith: bool) (commandInCompl: string) =
     let completions =
         commandNames
-        |> keepCommandsStartingWith commandInCompl
+        |> keepCommandsContaining onlyStartingWith commandInCompl
         |> ResizeArray
 
     let stringInCompl = {
@@ -126,16 +126,18 @@ let private getCallsToComplete
     }
 
 /// Returns possible completions for given complete arguments and argument in completion.
-let private collectCompletions context argsCompl argInCompl mandatoryCount argSpecs =
+let private collectCompletions
+    context argsCompl onlyStartingWith argInCompl mandatoryCount argSpecs =
+
     let calls = getCallsToComplete argsCompl mandatoryCount argSpecs
 
     seq {
         for argsMap, completeFun in calls do
-            yield! (completeFun context argsMap argInCompl)
+            yield! (completeFun context argsMap onlyStartingWith argInCompl)
     }
 
 /// Returns string in completion and possible completions for given command and args.
-let private getArgsCompletions (command: string) (args: string) =
+let private getArgsCompletions (onlyStartingWith: bool) (command: string) (args: string) =
     match commandsMap.TryFind command with
     | Some commandSpec ->
         let mandatoryCount = commandSpec.mandatoryCount
@@ -151,7 +153,8 @@ let private getArgsCompletions (command: string) (args: string) =
             let context = ()
 
             let completions =
-                collectCompletions context argsCompl argInCompl mandatoryCount argSpecs
+                collectCompletions
+                    context argsCompl onlyStartingWith argInCompl mandatoryCount argSpecs
                 |> ResizeArray
 
             (argInCompl, completions)
@@ -167,7 +170,9 @@ let private getArgsCompletions (command: string) (args: string) =
 let private isCompletable (lineStr: string) (cursorChar: int) =
     cursorChar = lineStr.Length || lineStr[cursorChar] = ' '
 
-let private getCompletionsAux (lineStr: string) (cursorChar: int) =
+let private getCompletionsAux
+    (onlyStartingWith: bool)  (lineStr: string) (cursorChar: int) =
+
     let lineLeft = lineStr.Substring(0, cursorChar).TrimStart()
 
     let lineParts = lineLeft.Split (null, 2)
@@ -179,18 +184,18 @@ let private getCompletionsAux (lineStr: string) (cursorChar: int) =
         | _ -> invalidOp ""
 
     match args with
-    | Some args -> getArgsCompletions command args
-    | None      -> getCommandCompletions command
+    | Some args -> getArgsCompletions onlyStartingWith command args
+    | None      -> getCommandCompletions onlyStartingWith command
 
 /// Returns string in completion and possible completions for given items to complete.
 let getCompletions
-    (itemsToComplete: (Chars * Position) seq) =
+    (onlyStartingWith: bool) (itemsToComplete: (Chars * Position) seq) =
 
     let chars, cursor = itemsToComplete |> Seq.head
 
     let lineStr = charsToString chars
 
     if isCompletable lineStr cursor.char then
-        Ok (getCompletionsAux lineStr cursor.char)
+        Ok (getCompletionsAux onlyStartingWith lineStr cursor.char)
     else
         Error "Cursor(s) at wrong position(s)."

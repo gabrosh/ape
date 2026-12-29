@@ -305,13 +305,27 @@ type Prompt (
 
     member this.PK_Completion key =
         match key with
+        | NoModif InputKey.Escape   ->
+            if this.IsInCompletion () then
+                this.GoToFirstInCompletion ()
+                this.ClearCompletions ()
+                true
+            else
+                false
         | Ctrl    InputKey.N
-        | NoModif InputKey.Tab ->
+        | NoModif InputKey.Tab      ->
+            if not (this.IsInCompletion ()) then
+                this.TrySetCompletion true
             this.GoToNextInCompletion ()
             true
         | Ctrl    InputKey.P
-        | Shift   InputKey.Tab ->
+        | Shift   InputKey.Tab      ->
             this.GoToPreviousInCompletion ()
+            true
+        | Ctrl    InputKey.Spacebar ->
+            if not (this.IsInCompletion ()) then
+                this.TrySetCompletion false
+                this.GoToNextInCompletion ()
             true
 
         | _ -> false
@@ -398,15 +412,23 @@ type Prompt (
     member _.IsInCompletion () =
         myCompletions.Value.IsInCompletion ()
 
+    member private this.TrySetCompletion onlyStartingWith =
+        myCompletions.Value.TrySet onlyStartingWith (
+            seq {
+                myBuffer.Line, myBuffer.Main.Cursor
+            }
+        )
+
+    member private this.GoToFirstInCompletion () =
+        let completions = myCompletions.Value
+
+        this.GoToInCompletion completions (
+            fun () -> completions.GetFirst ()
+        )
+
     member private this.GoToNextInCompletion () =
         let completions = myCompletions.Value
 
-        if not (completions.IsInCompletion ()) then
-            completions.TrySet (
-                seq {
-                    myBuffer.Line, myBuffer.Main.Cursor
-                }
-            )
         this.GoToInCompletion completions (
             fun () -> completions.GetNext ()
         )
@@ -442,10 +464,7 @@ type Prompt (
         myCompletions.Value.GetCompletionsRow ()
 
     member _.ClearCompletions () =
-        let completions = myCompletions.Value
-
-        if completions.IsInCompletion () then
-            completions.Clear ()
+        myCompletions.Value.Clear ()
 
     // IDisposable
 

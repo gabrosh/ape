@@ -17,8 +17,9 @@ type Completion =
 let noCompletions = ResizeArray<Completion> ()
 
 type GetCompletionsFun =
-    // itemsToComplete -> (stringInCompl * completions)/error
-    (Chars * Position) seq
+    // onlyStartingWith -> itemsToComplete
+    //     -> (stringInCompl * completions)/error
+    bool -> (Chars * Position) seq
         -> Result<StringInCompl * ResizeArray<Completion>, string>
 
 /// Returns the count of completed strings from completion.

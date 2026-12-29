@@ -24,27 +24,35 @@ let check_mapUnmap (argsMap: ArgsMap) =
     | _
         -> true
 
-let complete_mapUnmap_scope _context (argsMap: ArgsMap) (argInCompl: StringInCompl) =
+let complete_mapUnmap_scope
+    _context (argsMap: ArgsMap) (onlyStartingWith: bool) (argInCompl: StringInCompl) =
+
     if check_mapUnmap argsMap then
         KeyMappings.scopeStrings
-        |> keepArgsStartingWith argInCompl
+        |> keepArgsContaining onlyStartingWith argInCompl
     else
         noCompletions
 
-let complete_mapUnmap_mode _context (argsMap: ArgsMap) (argInCompl: StringInCompl) =
+let complete_mapUnmap_mode
+    _context (argsMap: ArgsMap) (onlyStartingWith: bool) (argInCompl: StringInCompl) =
+
     if check_mapUnmap argsMap then
         KeyMappings.modeStrings
-        |> keepArgsStartingWith argInCompl
+        |> keepArgsContaining onlyStartingWith argInCompl
     else
         noCompletions
 
-let complete_mapUnmap_key _context (argsMap: ArgsMap) (_argInCompl: StringInCompl) =
+let complete_mapUnmap_key
+    _context (argsMap: ArgsMap) (_onlyStartingWith: bool) (_argInCompl: StringInCompl) =
+
     if check_mapUnmap argsMap then
         seq { ForList "#key" }
     else
         noCompletions
 
-let complete_map_keySeq _context (argsMap: ArgsMap) (_argInCompl: StringInCompl) =
+let complete_map_keySeq
+    _context (argsMap: ArgsMap) (_onlyStartingWith: bool) (_argInCompl: StringInCompl) =
+
     if check_mapUnmap argsMap then
         seq { ForList "#keySeq"}
     else

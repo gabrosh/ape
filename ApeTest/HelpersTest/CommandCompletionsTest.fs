@@ -43,7 +43,12 @@ type CommandCompletionsTest () =
     // initialization
 
     let init lineStr cursor =
-        myCompletions.TrySet [
+        myCompletions.TrySet true [
+            stringToChars lineStr, { line = 0; char = cursor }
+        ]
+
+    let initForContaining lineStr cursor =
+        myCompletions.TrySet false [
             stringToChars lineStr, { line = 0; char = cursor }
         ]
 
@@ -52,7 +57,7 @@ type CommandCompletionsTest () =
 
         let cursor = lineStr'.Length
 
-        myCompletions.TrySet [
+        myCompletions.TrySet true [
             stringToChars lineStr', { line = 0; char = cursor }
         ]
 
@@ -110,82 +115,64 @@ type CommandCompletionsTest () =
     member _.TearDown () =
         myCompletions.Clear ()
 
-    // GetCompletionsRow -------------------------------------------------------
+    // GetNext, GetPrevious, GetFirst, IsInCompletion --------------------------
 
     [<Test>]
-    member _.GetCompletionsRow () =
-        init "m g" 3
-
-        myCompletions.GetNext () |> ignore
-
-        let s, offset, length = myCompletions.GetCompletionsRow ()
-
-        Assert.AreEqual ("global #key", s)
-        Assert.AreEqual (0, offset)
-        Assert.AreEqual (6, length)
-
-        myCompletions.GetNext () |> ignore
-
-        let s, offset, length = myCompletions.GetCompletionsRow ()
-
-        Assert.AreEqual ("global #key", s)
-        Assert.AreEqual (7, offset)
-        Assert.AreEqual (4, length)
-
-    // Clear -------------------------------------------------------------------
-
-    [<Test>]
-    member _.Clear () =
-        init "m g" 3
-
-        myCompletions.GetNext () |> ignore
-
-        assertInCompletion    ()
-
-        myCompletions.Clear   ()
+    member _.GetNext_GetPrevious_GetFirst_atEndOfLine () =
+        init "m b" 3
 
         assertNotInCompletion ()
-
-    // GetNext, GetPrevious, IsInCompletion ------------------------------------
-
-    [<Test>]
-    member _.GetNext_GetPrevious_atEndOfLine () =
-        init "m g" 3
-
+        assertResult          (Some (1, "buffer")) (myCompletions.GetNext     ())
+        assertRowStr          "buffer #key"
+        assertInCompletion    ()
+        assertResult          (Some (6, "b"     )) (myCompletions.GetNext     ())
+        assertResult          (None              ) (myCompletions.GetNext     ())
+        assertInCompletion    ()
+        assertResult          (Some (1, "buffer")) (myCompletions.GetPrevious ())
+        assertResult          (None              ) (myCompletions.GetPrevious ())
+        assertInCompletion    ()
+        assertResult          (Some (6, "b"     )) (myCompletions.GetFirst    ())
         assertNotInCompletion ()
 
-        assertResult          (Some (1, "global")) (myCompletions.GetNext     ())
-        assertRowStr          "global #key"
+    [<Test>]
+    member _.GetNext_GetPrevious_GetFirst_insideLine () =
+        init "m b x" 3
+
+        assertNotInCompletion ()
+        assertResult          (Some (1, "buffer")) (myCompletions.GetNext     ())
+        assertRowStr          "buffer #key"
         assertInCompletion    ()
-        assertResult          (Some (6, "g"     )) (myCompletions.GetNext     ())
+        assertResult          (Some (6, "b"     )) (myCompletions.GetNext     ())
+        assertResult          (None              ) (myCompletions.GetNext     ())
+        assertInCompletion    ()
+        assertResult          (Some (1, "buffer")) (myCompletions.GetPrevious ())
+        assertResult          (None              ) (myCompletions.GetPrevious ())
+        assertInCompletion    ()
+        assertResult          (Some (6, "b"     )) (myCompletions.GetFirst    ())
+        assertNotInCompletion ()
+
+    [<Test>]
+    member _.GetNext_GetPrevious_GetFirst_forContaining () =
+        initForContaining "m b" 3
+
+        assertNotInCompletion ()
+        assertResult          (Some (1, "buffer")) (myCompletions.GetNext     ())
+        assertRowStr          "buffer global #key"
+        assertInCompletion    ()
+        assertResult          (Some (6, "global")) (myCompletions.GetNext     ())
+        assertResult          (Some (6, "b"     )) (myCompletions.GetNext     ())
         assertResult          (None              ) (myCompletions.GetNext     ())
         assertInCompletion    ()
         assertResult          (Some (1, "global")) (myCompletions.GetPrevious ())
-        assertInCompletion    ()
-        assertResult          (Some (6, "g"     )) (myCompletions.GetPrevious ())
-        assertNotInCompletion ()
+        assertResult          (Some (6, "buffer")) (myCompletions.GetPrevious ())
         assertResult          (None              ) (myCompletions.GetPrevious ())
-
-    [<Test>]
-    member _.GetNext_GetPrevious_insideLine () =
-        init "m g x" 3
-
+        assertInCompletion    ()
+        assertResult          (Some (6, "b"     )) (myCompletions.GetFirst    ())
         assertNotInCompletion ()
-        assertResult          (Some (1, "global")) (myCompletions.GetNext     ())
-        assertRowStr          "global #key"
-        assertInCompletion    ()
-        assertResult          (Some (6, "g"     )) (myCompletions.GetNext     ())
-        assertResult          (None              ) (myCompletions.GetNext     ())
-        assertInCompletion    ()
-        assertResult          (Some (1, "global")) (myCompletions.GetPrevious ())
-        assertInCompletion    ()
-        assertResult          (Some (6, "g"     )) (myCompletions.GetPrevious ())
-        assertNotInCompletion ()
-        assertResult          (None              ) (myCompletions.GetPrevious ())
 
     [<Test>]
     member _.GetPrevious_without_GetNext () =
-        init "m g" 3
+        init "m b" 3
 
         assertResult          None (myCompletions.GetPrevious ())
         assertNotInCompletion ()
@@ -373,3 +360,39 @@ type CommandCompletionsTest () =
         assertRowStr "#filePath:2"
         assertResult (Some (20, "@\"<regex_history>\""  )) (myCompletions.GetNext ())
         assertResult (None                               ) (myCompletions.GetNext ())
+
+    // GetCompletionsRow -------------------------------------------------------
+
+    [<Test>]
+    member _.GetCompletionsRow () =
+        init "m b" 3
+
+        myCompletions.GetNext () |> ignore
+
+        let s, offset, length = myCompletions.GetCompletionsRow ()
+
+        Assert.AreEqual ("buffer #key", s)
+        Assert.AreEqual (0, offset)
+        Assert.AreEqual (6, length)
+
+        myCompletions.GetNext () |> ignore
+
+        let s, offset, length = myCompletions.GetCompletionsRow ()
+
+        Assert.AreEqual ("buffer #key", s)
+        Assert.AreEqual (7, offset)
+        Assert.AreEqual (4, length)
+
+    // Clear -------------------------------------------------------------------
+
+    [<Test>]
+    member _.Clear () =
+        init "m b" 3
+
+        myCompletions.GetNext () |> ignore
+
+        assertInCompletion    ()
+
+        myCompletions.Clear   ()
+
+        assertNotInCompletion ()
