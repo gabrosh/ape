@@ -43,12 +43,13 @@ type CompletionItems (
 
         match myGetCompletionsFun onlyStartingWith itemsToComplete with
         | Ok (stringInCompl, completions) ->
-            myItems <- ResizeArray (seq {
-                yield  (Completed stringInCompl.orig)
-                yield! completions
-            })
-            this.SetItemsStringAndIndices ()
-            myCurrent <- (0, 0)
+            if completions.Count <> 0 then
+                myItems <- ResizeArray (seq {
+                    yield  (Completed stringInCompl.orig)
+                    yield! completions
+                })
+                this.SetItemsStringAndIndices ()
+                myCurrent <- (0, 0)
         | Error e ->
             myUserMessages.RegisterMessage (makeErrorMessage e)
 
