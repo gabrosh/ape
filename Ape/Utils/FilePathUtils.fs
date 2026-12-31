@@ -18,6 +18,26 @@ let private osCaseSensitivenessFun =
     else
         Char.ToLower
 
+let private tildeAndSeparator =
+    "~" + IO.Path.DirectorySeparatorChar.ToString()
+
+let private tildeAndAltSeparator =
+    "~" + IO.Path.AltDirectorySeparatorChar.ToString()
+
+let private getHomeDir () =
+    Environment.GetFolderPath Environment.SpecialFolder.UserProfile
+
+/// Replaces tilde followed by a separator at the beginning of filePath with
+/// the home directory. That means that "~/" or @"~\" becomes "/home/username/"
+/// or @"C:\Users\username\" respectively.
+let handleHomePrefix (filePath: string) =
+    if filePath.StartsWith tildeAndSeparator ||
+       filePath.StartsWith tildeAndAltSeparator
+    then
+        getHomeDir () + filePath[1..]
+    else
+        filePath
+
 /// Returns true if all strings in strs has the same character on position charIndex.
 /// Assumes that strs is not empty.
 let private allTheSame (strs: string array) charIndex =

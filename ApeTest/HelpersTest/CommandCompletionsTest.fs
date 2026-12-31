@@ -87,12 +87,12 @@ type CommandCompletionsTest () =
     let assertNotInCompletion () =
         Assert.IsFalse (myCompletions.IsInCompletion ())
 
-    let assertRowStr expectedStr =
+    let assertRowStr (expectedStr: string) =
         let s, _offset, _length = myCompletions.GetCompletionsRow ()
 
         Assert.AreEqual (expectedStr, s)
 
-    // setup. teardown
+    // setup, teardown
 
     static member val PrevCurrentDirectory = ""
         with get, set
@@ -184,7 +184,7 @@ type CommandCompletionsTest () =
         assertResult          None (myCompletions.GetNext     ())
         assertNotInCompletion ()
 
-    // #filePath, real files - basic--------------------------------------------
+    // #filePath, real files - basic -------------------------------------------
 
     [<Test>]
     member _.GetNext_filePath_real_1 () =
@@ -249,6 +249,32 @@ type CommandCompletionsTest () =
         assertResult (Some (6, "aby.txt")) (myCompletions.GetNext ())
         assertResult (None               ) (myCompletions.GetNext ())
 
+    // #filePath, real files - quoted, atQuoted --------------------------------
+
+    [<Test>]
+    member _.GetNext_filePath_real_quoted () =
+        let d = initForFilePath "e true utf-8 \".\\\\"
+
+        assertResult (Some (4  - d, "\".\\\\ab"        )) (myCompletions.GetNext ())
+        assertRowStr "#filePath:+4"
+        assertResult (Some (6  - d, "\".\\\\ab z.txt\"")) (myCompletions.GetNext ())
+        assertResult (Some (13 - d, "\".\\\\abx.txt\"" )) (myCompletions.GetNext ())
+        assertResult (Some (12 - d, "\".\\\\aby.tx\""  )) (myCompletions.GetNext ())
+        assertResult (Some (11 - d, "\".\\\\aby.txt\"" )) (myCompletions.GetNext ())
+        assertResult (None                              ) (myCompletions.GetNext ())
+
+    [<Test>]
+    member _.GetNext_filePath_real_atQuoted () =
+        let d = initForFilePath "e true utf-8 @\".\\"
+
+        assertResult (Some (4  - d, "@\".\\ab"        )) (myCompletions.GetNext ())
+        assertRowStr "#filePath:+4"
+        assertResult (Some (6  - d, "@\".\\ab z.txt\"")) (myCompletions.GetNext ())
+        assertResult (Some (13 - d, "@\".\\abx.txt\"" )) (myCompletions.GetNext ())
+        assertResult (Some (12 - d, "@\".\\aby.tx\""  )) (myCompletions.GetNext ())
+        assertResult (Some (11 - d, "@\".\\aby.txt\"" )) (myCompletions.GetNext ())
+        assertResult (None                             ) (myCompletions.GetNext ())
+
     // #filePath, real files - wildCards ---------------------------------------
 
     [<Test>]
@@ -288,31 +314,17 @@ type CommandCompletionsTest () =
         assertRowStr "#filePath:1"
         assertResult (None               ) (myCompletions.GetNext ())
 
-    // #filePath, real files - quoted, atQuoted --------------------------------
+    // #filePath, real files - home directory ----------------------------------
 
     [<Test>]
-    member _.GetNext_filePath_real_quoted () =
-        let d = initForFilePath "e true utf-8 \".\\\\"
+    member _.GetNext_filePath_homeDirectory () =
+        let separator = System.IO.Path.DirectorySeparatorChar.ToString ()
 
-        assertResult (Some (4  - d, "\".\\\\ab"        )) (myCompletions.GetNext ())
-        assertRowStr "#filePath:+4"
-        assertResult (Some (6  - d, "\".\\\\ab z.txt\"")) (myCompletions.GetNext ())
-        assertResult (Some (13 - d, "\".\\\\abx.txt\"" )) (myCompletions.GetNext ())
-        assertResult (Some (12 - d, "\".\\\\aby.tx\""  )) (myCompletions.GetNext ())
-        assertResult (Some (11 - d, "\".\\\\aby.txt\"" )) (myCompletions.GetNext ())
-        assertResult (None                              ) (myCompletions.GetNext ())
+        let _d = initForFilePath ("e true utf-8 ~" + separator)
 
-    [<Test>]
-    member _.GetNext_filePath_real_atQuoted () =
-        let d = initForFilePath "e true utf-8 @\".\\"
+        let homeDir = Environment.GetFolderPath Environment.SpecialFolder.UserProfile
 
-        assertResult (Some (4  - d, "@\".\\ab"        )) (myCompletions.GetNext ())
-        assertRowStr "#filePath:+4"
-        assertResult (Some (6  - d, "@\".\\ab z.txt\"")) (myCompletions.GetNext ())
-        assertResult (Some (13 - d, "@\".\\abx.txt\"" )) (myCompletions.GetNext ())
-        assertResult (Some (12 - d, "@\".\\aby.tx\""  )) (myCompletions.GetNext ())
-        assertResult (Some (11 - d, "@\".\\aby.txt\"" )) (myCompletions.GetNext ())
-        assertResult (None                             ) (myCompletions.GetNext ())
+        assertResult (Some (2, homeDir + separator)) (myCompletions.GetNext ())
 
     // #filePath, virtual files - basic ----------------------------------------
 

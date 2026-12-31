@@ -4,6 +4,7 @@ open System
 
 open CommandArgs
 open ExecutionCommon
+open FilePathUtils
 open UserMessages
 
 // execCfg
@@ -64,7 +65,7 @@ let execute_quitBang = execute_quitAux true
 let argsMapSpec_writeAux = (0, [| "filePath" |])
 
 let private execute_writeAux quiet context (argsMap: ArgsMap) =
-    let filePath = argsMap["filePath"]
+    let filePath = argsMap["filePath"] |> Option.map handleHomePrefix
 
     match filePath with
     | Some filePath ->
@@ -124,7 +125,7 @@ let argsMapSpec_editAux = (1, [| "strictEncoding"; "encoding"; "filePath" |])
 let private execute_editAux quiet context (argsMap: ArgsMap) =
     let strictEncoding = argsMap["strictEncoding"]
     let encoding       = argsMap["encoding"      ]
-    let filePath       = argsMap["filePath"      ] |> Option.get
+    let filePath       = argsMap["filePath"      ] |> Option.get |> handleHomePrefix
 
     if context.textArea.HasBufferWithBufferName filePath then
         context.textArea.ToBufferWithBufferName filePath
@@ -150,7 +151,7 @@ let argsMapSpec_viewAux = (1, [| "strictEncoding"; "encoding"; "filePath" |])
 let private execute_viewAux quiet context (argsMap: ArgsMap) =
     let strictEncoding = argsMap["strictEncoding"]
     let encoding       = argsMap["encoding"      ]
-    let filePath       = argsMap["filePath"      ] |> Option.get
+    let filePath       = argsMap["filePath"      ] |> Option.get |> handleHomePrefix
 
     if context.textArea.HasBufferWithBufferName filePath then
         context.textArea.ToBufferWithBufferName filePath
@@ -176,7 +177,7 @@ let argsMapSpec_extractAux = (1, [| "strictEncoding"; "encoding"; "filePath" |])
 let private execute_extractAux quiet context (argsMap: ArgsMap) =
     let strictEncoding = argsMap["strictEncoding"]
     let encoding       = argsMap["encoding"      ]
-    let filePath       = argsMap["filePath"      ] |> Option.get
+    let filePath       = argsMap["filePath"      ] |> Option.get |> handleHomePrefix
 
     if context.textArea.HasBufferWithBufferName filePath then
         context.textArea.ToBufferWithBufferName filePath

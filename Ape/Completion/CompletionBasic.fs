@@ -10,7 +10,17 @@ open ExecutionCommon
 open FilePathUtils
 open StringInCompl
 
-let private getPathForEnumerate (dirNameIsEmpty: bool) (dirName: string) =
+let private getPattern (unescaped: string) =
+    let toComplete = handleHomePrefix unescaped
+
+    let fileName = IO.Path.GetFileName toComplete
+
+    if fileName.Contains "*" || fileName.Contains "?" then
+        toComplete
+    else
+        toComplete + "*"
+
+let private getPathForEnumerate (dirName: string) (dirNameIsEmpty: bool) =
     if dirNameIsEmpty then
         "."
     else
@@ -23,7 +33,7 @@ let private transformEnumerateEntry (dirNameIsEmpty: bool) (entry: string) =
         entry
 
 let private adjustFilePaths
-    (argInCompl: StringInCompl) (firstWithoutSuffix: bool) (filePaths: string array) =
+    (quoteType: QuoteType) (firstWithoutSuffix: bool) (filePaths: string array) =
     
     let boundary = if firstWithoutSuffix then 1 else 0
     
@@ -31,29 +41,24 @@ let private adjustFilePaths
     |> Seq.indexed
     |> Seq.map (fun (i, s) ->
         if i < boundary then
-            adjustCompletedWithoutSuffix argInCompl.quoteType s
+            adjustCompletedWithoutSuffix quoteType s
         else
-            adjustCompletedWithSuffix argInCompl.quoteType s           
+            adjustCompletedWithSuffix quoteType s
     )
     |> Seq.toArray
 
 /// Returns the filePath completion taking into account all files and directories
 /// matching given pattern.
 let private getRealFilePathCompletions (argInCompl: StringInCompl) =
-    let fileName = IO.Path.GetFileName argInCompl.unescaped
+    let unescaped = argInCompl.unescaped
+    let quoteType = argInCompl.quoteType
 
-    let pattern =
-        if fileName.Contains "*" || fileName.Contains "?" then
-            argInCompl.unescaped
-        else
-            argInCompl.unescaped + "*"
-    
-    let dirName' = IO.Path.GetDirectoryName pattern
-    // When argInCompl starts with \\, dirName' = null - it's a root directory.
-    let dirName = if dirName' = null then pattern else dirName'
+    let pattern = getPattern unescaped
+
+    let dirName = IO.Path.GetDirectoryName pattern
     let dirNameIsEmpty = (dirName = "")
 
-    let path = getPathForEnumerate dirNameIsEmpty dirName
+    let path = getPathForEnumerate dirName dirNameIsEmpty
     let searchPattern = IO.Path.GetFileName pattern
 
     try
@@ -68,19 +73,19 @@ let private getRealFilePathCompletions (argInCompl: StringInCompl) =
         if n = 0 then
             seq { ForList "#filePath" }
         elif n = 1 then
-            let completed = filePaths |> adjustFilePaths argInCompl false
+            let completed = filePaths |> adjustFilePaths quoteType false
             seq { Both ($"#filePath:{n}", completed) }
         else
             let commonPrefix = getCommonPrefix filePaths
 
-            if equalsWithOsCaseSensitiveness commonPrefix argInCompl.unescaped ||
+            if equalsWithOsCaseSensitiveness commonPrefix unescaped ||
                equalsWithOsCaseSensitiveness commonPrefix filePaths[0]
             then
-                let completed = filePaths |> adjustFilePaths argInCompl false
+                let completed = filePaths |> adjustFilePaths quoteType false
                 seq { Both ($"#filePath:{n}", completed) }
             else
                 let filePaths = Array.append [| commonPrefix |] filePaths
-                let completed = filePaths |> adjustFilePaths argInCompl true
+                let completed = filePaths |> adjustFilePaths quoteType true
                 seq { Both ($"#filePath:+{n}", completed) }
     with
         | :? IO.IOException                         // could not find a part of the path
@@ -88,6 +93,9 @@ let private getRealFilePathCompletions (argInCompl: StringInCompl) =
             seq { ForList "#filePath" }
 
 let private getVirtualFilePathCompletions (argInCompl: StringInCompl) =
+    let unescaped = argInCompl.unescaped
+    let quoteType = argInCompl.quoteType
+
     let virtualFilePaths = [|
         RegexHistoryFileName
         CommandHistoryFileName
@@ -95,7 +103,7 @@ let private getVirtualFilePathCompletions (argInCompl: StringInCompl) =
     
     let filePaths =
         virtualFilePaths
-        |> Seq.filter (fun s -> s.StartsWith argInCompl.unescaped)
+        |> Seq.filter (fun s -> s.StartsWith unescaped)
         |> Seq.toArray
         |> Array.sort
     
@@ -104,19 +112,19 @@ let private getVirtualFilePathCompletions (argInCompl: StringInCompl) =
     if n = 0 then
         seq { ForList "#filePath" }
     elif n = 1 then
-        let completed = filePaths |> adjustFilePaths argInCompl false
+        let completed = filePaths |> adjustFilePaths quoteType false
         seq { Both ($"#filePath:{n}", completed) }
     else
         let commonPrefix = getCommonPrefix filePaths
 
-        if equalsCaseSensitive commonPrefix argInCompl.unescaped ||
+        if equalsCaseSensitive commonPrefix unescaped ||
            equalsCaseSensitive commonPrefix filePaths[0]
         then
-            let completed = filePaths |> adjustFilePaths argInCompl false
+            let completed = filePaths |> adjustFilePaths quoteType false
             seq { Both ($"#filePath:{n}", completed) }
         else
             let filePaths = Array.append [| commonPrefix |] filePaths
-            let completed = filePaths |> adjustFilePaths argInCompl true
+            let completed = filePaths |> adjustFilePaths quoteType true
             seq { Both ($"#filePath:+{n}", completed) }
    
 let private getFilePathCompletions (argInCompl: StringInCompl) =
