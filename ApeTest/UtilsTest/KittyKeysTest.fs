@@ -247,6 +247,26 @@ type KittyKeysTest () =
         for input, expected in inputsAndExpected do
             Assert.AreEqual (expected, kittyKeyToKey input, $"{input}")
 
+    [<Test>]
+    member _.kittyKeyToKey_SymbolEscaped_Space () =
+        let inputsAndExpected = [
+            escaped  ' '     kittyModNoModif      'u', NoModif      InputKey.Spacebar
+            escaped  ' '     kittyModCtrl         'u', Ctrl         InputKey.Spacebar
+            escaped  ' '     kittyModAlt          'u', Alt          InputKey.Spacebar
+            escaped  ' '     kittyModCtrlAlt      'u', CtrlAlt      InputKey.Spacebar
+            escapedS '_' ' ' kittyModShift        'u', Shift        InputKey.Spacebar
+            escapedS '_' ' ' kittyModShiftCtrl    'u', ShiftCtrl    InputKey.Spacebar
+            escapedS '_' ' ' kittyModShiftAlt     'u', ShiftAlt     InputKey.Spacebar
+            escapedS '_' ' ' kittyModShiftCtrlAlt 'u', ShiftCtrlAlt InputKey.Spacebar
+
+            escaped  ' '     (kittyModCapsLock ||| kittyModNumLock ||| kittyModCtrl     ) 'u', Ctrl      InputKey.Spacebar
+
+            escapedS '_' ' ' (kittyModCapsLock ||| kittyModNumLock ||| kittyModShiftCtrl) 'u', ShiftCtrl InputKey.Spacebar
+        ]
+
+        for input, expected in inputsAndExpected do
+            Assert.AreEqual (expected, kittyKeyToKey input, $"{input}")
+
     // KittyEscaped - Digit ----------------------------------------------------
 
     [<Test>]
