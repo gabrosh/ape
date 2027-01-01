@@ -137,6 +137,8 @@
     <Compile Include="Application\IdentCompletion.fs" />
     <Compile Include="Application\PromptExecution.fs" />
     <Compile Include="Application\PromptHistoryVirtualFile.fs" />
+    <Compile Include="Application\TextAreaKeyDispatching.fs" />
+    <Compile Include="Application\PromptKeyDispatching.fs" />
     <Compile Include="Application\KeyDispatching.fs" />
     <Compile Include="Application\ConsoleRenderer.fs" />
     <Compile Include="Application\AppOptions.fs" />

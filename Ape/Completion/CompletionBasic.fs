@@ -3,7 +3,6 @@ module CompletionBasic
 open System
 
 open CommandArgs
-open Common
 open CompletionCommon
 open CompletionUtils
 open ExecutionCommon
@@ -96,13 +95,8 @@ let private getVirtualFilePathCompletions (argInCompl: StringInCompl) =
     let unescaped = argInCompl.unescaped
     let quoteType = argInCompl.quoteType
 
-    let virtualFilePaths = [|
-        RegexHistoryFileName
-        CommandHistoryFileName
-    |]
-    
     let filePaths =
-        virtualFilePaths
+        Common.VirtualFilePaths
         |> Seq.filter (fun s -> s.StartsWith unescaped)
         |> Seq.toArray
         |> Array.sort
