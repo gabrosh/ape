@@ -254,10 +254,15 @@ type TextAreaExtract (
         member this.SearchMatching regex isForward isExtending =
             this.SearchMatching regex isForward isExtending
 
-        member this.ReSearchMatching ()    = this.ReSearchMatching ()
-        member this.ClearSearchMatching () = this.ClearSearchMatching ()
-        member this.SwitchToPriSearch ()   = myMatchRanges.SwitchToPriSearch ()
-        member this.ToggleSndSearch ()     = myMatchRanges.ToggleSndSearch ()
+        member this.ReSearchMatching ()     = this.ReSearchMatching ()
+        member this.ClearSearchMatching ()  = this.ClearSearchMatching ()
+
+        member this.ExtractMatching regex   = this.ExtractMatching regex
+        member this.ReExtractMatching ()    = this.ReExtractMatching ()
+        member this.ClearExtractMatching () = this.ClearExtractMatching ()
+
+        member this.SwitchToPriSearch ()    = myMatchRanges.SwitchToPriSearch ()
+        member this.ToggleSndSearch ()      = myMatchRanges.ToggleSndSearch ()
 
         // Undo/Redo
 

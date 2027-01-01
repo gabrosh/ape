@@ -58,6 +58,16 @@ type ITextAreaBuffer =
     abstract member ClearSearchMatching:
         unit -> unit
 
+    abstract member ExtractMatching:
+        regex: string
+     -> unit
+
+    abstract member ReExtractMatching:
+        unit -> unit
+
+    abstract member ClearExtractMatching:
+        unit -> unit
+
     abstract member SwitchToPriSearch:
         unit -> unit
     

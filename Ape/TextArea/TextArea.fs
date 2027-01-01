@@ -498,45 +498,32 @@ type TextArea (
         myBuffer.ClearSearchMatching ()
 
     member this.ExtractMatching regex =
-        match myBuffer with
-        | :? TextAreaBuffer as parentBuffer ->
-            this.WrapExtractAction parentBuffer (
-                fun () -> this.ExtractMatching regex
-            )
-        | :? TextAreaBufferExtract as buffer ->
-            buffer.ExtractMatching regex
-        | :? TextAreaExtract as buffer ->
-            buffer.ExtractMatching regex
-        | _ ->
-            invalidOp ""
+        this.WrapExtractAction (
+            fun () -> myBuffer.ExtractMatching regex
+        )
 
     member this.ReExtractMatching () =
-        match myBuffer with
-        | :? TextAreaBuffer as parentBuffer ->
-            this.WrapExtractAction parentBuffer (
-                fun () -> this.ReExtractMatching ()
-            )
-        | :? TextAreaBufferExtract as buffer ->
-            buffer.ReExtractMatching ()
-        | :? TextAreaExtract as buffer ->
-            buffer.ReExtractMatching ()
-        | _ ->
-            invalidOp ""
+        this.WrapExtractAction (
+            fun () -> myBuffer.ReExtractMatching ()
+        )
 
     member this.ClearExtractMatching () =
+        this.WrapExtractAction (
+            fun () -> myBuffer.ClearExtractMatching ()
+        )
+
+    member private this.WrapExtractAction action =
         match myBuffer with
         | :? TextAreaBuffer as parentBuffer ->
-            this.WrapExtractAction parentBuffer (
-                fun () -> this.ClearExtractMatching ()
-            )
-        | :? TextAreaBufferExtract as buffer ->
-            buffer.ClearExtractMatching ()
-        | :? TextAreaExtract as buffer ->
-            buffer.ClearExtractMatching ()
-        | _ ->
-            invalidOp ""
+             if this.TryAddTextAreaBufferExtract parentBuffer then
+                action ()
+         | :? TextAreaExtract
+         | :? TextAreaBufferExtract ->
+             action ()
+         | _ ->
+             invalidOp ""
 
-    member private this.WrapExtractAction (parentBuffer: TextAreaBuffer) action =
+    member private this.TryAddTextAreaBufferExtract parentBuffer =
         let filePath = this.FilePath + FileUtils.extractFileExt
 
         if this.HasBufferWithBufferName filePath then
@@ -544,13 +531,15 @@ type TextArea (
             myUserMessages.RegisterMessage (
                 formatMessage WARNING_BUFFER_ALREADY_OPENED filePath
             )
+
+            false
         else
             myBuffers.AddTextAreaBufferExtract
                 filePath parentBuffer this.CurrentSettings
             applyBufferSwitch ()
             this.SetBufferExtractSettings () |> ignore
 
-            action ()
+            true
 
     member _.SelectMatching regex =
         let command = SelectionsCommand (SelectMatching regex)
@@ -686,9 +675,6 @@ type TextArea (
                 UserMessages.makeWarningMessage e
             )
 
-    member private _.ReloadBufferExtract (buffer: TextAreaBufferExtract) =
-        buffer.Reload ()
-
     member private _.ReloadBufferOrExtractAux (buffer: ITextAreaBuffer) =
         let settings = myBuffers.GetBufferSettings buffer
 
@@ -711,6 +697,9 @@ type TextArea (
 
         | Error e ->
             Error e
+
+    member private _.ReloadBufferExtract (buffer: TextAreaBufferExtract) =
+        buffer.Reload ()
 
     member this.WriteFile () =
         let readOnly     = getValueBool       this.CurrentSettings Name.readOnly

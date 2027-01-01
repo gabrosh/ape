@@ -253,10 +253,15 @@ type TextAreaBuffer (
         member this.SearchMatching regex isForward isExtending =
             this.SearchMatching regex isForward isExtending
 
-        member this.ReSearchMatching ()    = this.ReSearchMatching ()
-        member this.ClearSearchMatching () = this.ClearSearchMatching ()        
-        member this.SwitchToPriSearch ()   = myMatchRanges.SwitchToPriSearch ()
-        member this.ToggleSndSearch ()     = myMatchRanges.ToggleSndSearch ()
+        member this.ReSearchMatching ()     = this.ReSearchMatching ()
+        member this.ClearSearchMatching ()  = this.ClearSearchMatching ()
+
+        member this.ExtractMatching _regex  = invalidOp ""
+        member this.ReExtractMatching ()    = invalidOp ""
+        member this.ClearExtractMatching () = invalidOp ""
+
+        member this.SwitchToPriSearch ()    = myMatchRanges.SwitchToPriSearch ()
+        member this.ToggleSndSearch ()      = myMatchRanges.ToggleSndSearch ()
 
         // Undo/Redo
 
