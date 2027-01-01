@@ -1,4 +1,4 @@
-﻿module Parsing
+﻿module ValueParsing
 
 type FUFF = FileUtils.FileFormat
 

@@ -170,8 +170,8 @@ let check_editView (argsMap: ArgsMap) =
     let strictEncoding = argsMap["strictEncoding"]
     let encoding       = argsMap["encoding"      ]
 
-    let has0 = strictEncoding |> Option.map Parsing.parseBool
-    let has1 = encoding       |> Option.map Parsing.parseEncoding
+    let has0 = strictEncoding |> Option.map ValueParsing.parseBool
+    let has1 = encoding       |> Option.map ValueParsing.parseEncoding
 
     match has0, has1 with
     | Some (Error _), _

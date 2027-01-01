@@ -2,6 +2,7 @@
 
 open Commands.InCommands
 open BinarySearch
+open CharRendering
 open Common
 open Context
 open DataTypes

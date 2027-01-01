@@ -2,8 +2,6 @@ module UserMessages
 
 open System
 
-open DataTypes
-
 [<Struct>]
 type UserMessageType =
     | InfoMessage
@@ -188,9 +186,6 @@ let private exceptionToMessage (ex: Exception) =
     | :? System.ArgumentException when
         ex.Message.StartsWith ("The path is empty.", StringComparison.Ordinal) ->
             makeErrorMessage "Empty file path."
-    | :? RegexMatchTimeoutException ->
-        let text = getFirstLine ex.Message
-        makeErrorMessage text
     | _ ->
         let text = getFirstLine ex.Message
         formatMessage ERROR_UNEXPECTED_ERROR text

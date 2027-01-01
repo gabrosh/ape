@@ -2,10 +2,11 @@
 
 open System
 
+open CharRendering
 open Common
 open ConsoleKeys
 open Context
-open DataTypes
+open LineRendering
 open WrappedRef
 
 let private getFindCharStateString isExtending state =

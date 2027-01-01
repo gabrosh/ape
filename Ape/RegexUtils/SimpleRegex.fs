@@ -6,6 +6,7 @@ open System.Text
 
 open DataTypes
 open Position
+open RegexUtils
 
 type private Regex = System.Text.RegularExpressions.Regex
 

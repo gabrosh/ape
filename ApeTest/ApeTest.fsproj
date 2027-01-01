@@ -36,16 +36,14 @@
     </Content>
     <Compile Include="TestUtils.fs" />
     <Compile Include="UtilsTest\BinarySearchTest.fs" />
-    <Compile Include="UtilsTest\GenttyKeysTest.fs" />
-    <Compile Include="UtilsTest\KittyKeysAuxTest.fs" />
-    <Compile Include="UtilsTest\KittyKeysTest.fs" />
-    <Compile Include="UtilsTest\CommandArgsTest.fs" />
-    <Compile Include="UtilsTest\KeyStringsTest.fs" />
-    <Compile Include="HelpersTest\PromptHistoryTest.fs" />
-    <Compile Include="HelpersTest\CompletionUtilsTest.fs" />
-    <Compile Include="HelpersTest\CommandCompletionsTest.fs" />
-    <Compile Include="HelpersTest\IdentCompletionsTextAreaTest.fs" />
-    <Compile Include="HelpersTest\IdentCompletionsPromptTest.fs" />
+    <Compile Include="SkipListTest\SkipListString.fs" />
+    <Compile Include="SkipListTest\SkipListStringTest.fs" />
+    <Compile Include="SkipListTest\SkipListStringFuzzyTest.fs" />
+    <Compile Include="ConsoleInputTest\KeyStringsTest.fs" />
+    <Compile Include="ConsoleInputTest\GenttyKeysTest.fs" />
+    <Compile Include="ConsoleInputTest\KittyKeysAuxTest.fs" />
+    <Compile Include="ConsoleInputTest\KittyKeysTest.fs" />
+    <Compile Include="CommandArgsTest\CommandArgsTest.fs" />
     <Compile Include="TextRangesTest\ApplyInsertToPosTest.fs" />
     <Compile Include="TextRangesTest\ApplyDeleteToPosTest.fs" />
     <Compile Include="TextRangesTest\TextRangesModifierTest.fs" />
@@ -60,6 +58,11 @@
     <Compile Include="RegexUtilsTest\MultiLineRegexTest.fs" />
     <Compile Include="RegexUtilsTest\MatchRangesTest.fs" />
     <Compile Include="RegexUtilsTest\MatchRangesExtractTest.fs" />
+    <Compile Include="HelpersTest\PromptHistoryTest.fs" />
+    <Compile Include="HelpersTest\CompletionUtilsTest.fs" />
+    <Compile Include="HelpersTest\CommandCompletionsTest.fs" />
+    <Compile Include="HelpersTest\IdentCompletionsTextAreaTest.fs" />
+    <Compile Include="HelpersTest\IdentCompletionsPromptTest.fs" />
     <Compile Include="TextAreaPerformersTest\CommonTest.fs" />
     <Compile Include="TextAreaPerformersTest\NoWrapLinesTest.fs" />
     <Compile Include="TextAreaPerformersTest\WrapLinesTest.fs" />
@@ -76,8 +79,6 @@
     <Compile Include="TextAreaPerformersTest\SelectionsTests.fs" />
     <Compile Include="MultipleSelectionsTest\ModifyingTest.fs" />
     <Compile Include="MultipleSelectionsTest\ModifyingAtEofTest.fs" />
-    <Compile Include="TextBufferTest\LoadFileTest.fs" />
-    <Compile Include="TextBufferTest\ReloadTest.fs" />
     <Compile Include="PromptPerformersTest\CommonTest.fs" />
     <Compile Include="PromptPerformersTest\NoWrapLineTest.fs" />
     <Compile Include="PromptPerformersTest\ModifyingByCharTest.fs" />
@@ -89,9 +90,8 @@
     <Compile Include="PromptPerformersTest\ModifyingOthersTest.fs" />
     <Compile Include="PromptPerformersTest\TextRangesTest.fs" />
     <Compile Include="PromptPerformersTest\SelectionsTests.fs" />
-    <Compile Include="SkipListTest\SkipListString.fs" />
-    <Compile Include="SkipListTest\SkipListStringTest.fs" />
-    <Compile Include="SkipListTest\SkipListStringFuzzyTest.fs" />
+    <Compile Include="TextAreaBufferTest\LoadFileTest.fs" />
+    <Compile Include="TextAreaBufferTest\ReloadTest.fs" />
     <Compile Include="DummyFile.fs" />
   </ItemGroup>
 

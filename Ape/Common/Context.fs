@@ -1,7 +1,7 @@
 ﻿module Context
 
 open ConsoleInterop_Common
-open DataTypes
+open LineRendering
 open Settings
 
 type ConsoleContext = {
@@ -153,13 +153,11 @@ let makeExtraContext (modeLength: int) =
         modeLength = modeLength
     }
 
-let private getLineIndicatorWidth (context: MainContext) (lastLine: int) =
-    getLineIndicatorWidthAux
-        context.showLineNumbers context.wrapLines context.showLineWraps
-        lastLine
-
 let makeTextAreaContext (mainContext: MainContext) (lastLine: int) =
-    let lineNumbersWidth = getLineIndicatorWidth mainContext lastLine
+    let lineNumbersWidth =
+        getLineIndicatorWidth
+            mainContext.showLineNumbers mainContext.wrapLines mainContext.showLineWraps
+            lastLine
 
     let textWidth  = mainContext.windowWidth - lineNumbersWidth
     let areaHeight = mainContext.textAreaHeight

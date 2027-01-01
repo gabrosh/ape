@@ -1,12 +1,6 @@
 ﻿module CharCategories
 
-open Context
 open DataTypes
-
-// frequently used characters' definitions
-
-let charAfterEOL = ' '
-let charAfterEOF = '~'
 
 // character categories and word boundaries
 
@@ -151,36 +145,3 @@ let getWordLength (chars: Chars) startChar =
             adjChars <- adjChars + 2
 
     i - startChar, adjChars
-
-// rendering
-
-/// Returns number of spaces for filling a <tab> starting at column.
-let getTabSpaces tabStop column =
-    tabStop - column % tabStop
-
-/// Returns character to be displayed for given cOpt.
-let getCharToDisplay cOpt =
-    match cOpt with
-    | Char c when c = Utils.charTab -> Utils.charSpace
-    | Char c                        -> c
-    | EOL                           -> charAfterEOL
-    | NoChar                        -> charAfterEOL
-
-/// Returns colors for normal characters of line in or after linesCount.
-let getNormalColors (context: AreaContext) line linesCount =
-    if line < linesCount then
-        context.colorScheme.normal
-    else
-        context.colorScheme.lineAfterEof
-
-/// Returns the main cursor color corresponding to given cOpt.
-let getMainCursorColors (context: AreaContext) cOpt =
-    match cOpt with
-    | EOL -> context.colorScheme.mainCursorAtEol
-    | _   -> context.colorScheme.mainCursor
-
-/// Returns non-main cursor color corresponding to given cOpt.
-let getNonMainCursorColors (context: AreaContext) cOpt =
-    match cOpt with
-    | EOL -> context.colorScheme.nonMainCursorAtEol
-    | _   -> context.colorScheme.nonMainCursor

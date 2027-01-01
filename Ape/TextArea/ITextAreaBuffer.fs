@@ -2,7 +2,9 @@
 
 open System
 
+open CharRendering
 open Commands.InCommands
+open Common
 open DataTypes
 open Selections
 

@@ -1,6 +1,6 @@
 ﻿module NoWrapLinesBuilder
 
-open DataTypes
+open CharRendering
 
 /// Character in context of a rendered line.
 type LineChar = {

@@ -4,13 +4,14 @@ open System
 open System.Collections.Generic
 
 open BinarySearch
-open CharCategories
+open CharRendering
 open Commands.InCommands
 open Commands.OutCommands
 open Common
 open Context
 open DataTypes
 open IMatchRanges
+open LineRendering
 open Position
 open PositionClassifier
 open Selection
@@ -223,10 +224,12 @@ type NoWrapLinesRenderer (
     member private _.GetLineDisplayRow
         lineChars line displayColumn (positionClassifier: PositionClassifier) =
 
-        let normalColors        = getNormalColors myContext line myLines.Count
-        let lineIndicatorColors = myContext.colorScheme.lineIndicator
-        let selectionColors     = myContext.colorScheme.selection
-        let matchesColors       = myContext.colorScheme.matches
+        let colorScheme = myContext.colorScheme
+
+        let normalColors        = getNormalColors colorScheme line myLines.Count
+        let lineIndicatorColors = colorScheme.lineIndicator
+        let selectionColors     = colorScheme.selection
+        let matchesColors       = colorScheme.matches
 
         let displayEndColumn = displayColumn + myContext.textWidth
 
@@ -238,9 +241,9 @@ type NoWrapLinesRenderer (
             if myContext.showLineNumbers then
                 if line < myLines.Count then
                     let line' = myMatchRanges.ToOrigLine line
-                    getLineNumberString myContext line'
+                    getLineNumberString myContext.lineIndicatorWidth line'
                 else
-                    getLineIndicatorFillString myContext
+                    getLineIndicatorFillString myContext.lineIndicatorWidth
             else
                 ""
 
@@ -261,8 +264,8 @@ type NoWrapLinesRenderer (
                 if cOpt <> NoChar then
                     let positionClass = positionClassifier.Classify line char_
                     match positionClass with
-                    | PositionMainCursor    -> getMainCursorColors    myContext cOpt
-                    | PositionNonMainCursor -> getNonMainCursorColors myContext cOpt
+                    | PositionMainCursor    -> getMainCursorColors    colorScheme cOpt
+                    | PositionNonMainCursor -> getNonMainCursorColors colorScheme cOpt
                     | PositionSelection     -> selectionColors
                     | PositionMatch i       -> matchesColors[i]
                     | _                     -> normalColors

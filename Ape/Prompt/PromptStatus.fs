@@ -1,7 +1,7 @@
 ﻿module PromptStatus
 
+open CharRendering
 open Common
-open DataTypes
 open ConsoleKeys
 
 let private getPromptPrefixAndChar promptType =

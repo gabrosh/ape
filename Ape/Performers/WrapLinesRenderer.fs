@@ -5,12 +5,14 @@ open System.Collections.Generic
 
 open BinarySearch
 open CharCategories
+open CharRendering
 open Commands.InCommands
 open Commands.OutCommands
 open Common
 open Context
 open DataTypes
 open IMatchRanges
+open LineRendering
 open Position
 open PositionClassifier
 open Selection
@@ -288,12 +290,14 @@ type WrapLinesRenderer (
     member private _.GetLineDisplayRows
         rows firstRow line (positionClassifier: PositionClassifier) =
 
+        let colorScheme = myContext.colorScheme
+
         let displayRows = ResizeArray ()
 
-        let normalColors        = getNormalColors myContext line myLines.Count
-        let lineIndicatorColors = myContext.colorScheme.lineIndicator
-        let selectionColors     = myContext.colorScheme.selection
-        let matchesColors       = myContext.colorScheme.matches
+        let normalColors        = getNormalColors colorScheme line myLines.Count
+        let lineIndicatorColors = colorScheme.lineIndicator
+        let selectionColors     = colorScheme.selection
+        let matchesColors       = colorScheme.matches
 
         let totalWidth = myContext.lineIndicatorWidth + myContext.textWidth
 
@@ -304,15 +308,15 @@ type WrapLinesRenderer (
                 if myContext.showLineNumbers then
                     if line < myLines.Count && (firstRow = 0 && i = 0) then
                         let line' = myMatchRanges.ToOrigLine line
-                        getLineNumberString myContext line'
+                        getLineNumberString myContext.lineIndicatorWidth line'
                     else
-                        getLineIndicatorFillString myContext
+                        getLineIndicatorFillString myContext.lineIndicatorWidth
                 elif myContext.showLineWraps then
                     if line < myLines.Count && (firstRow <> 0 || i <> 0) then
                         let line' = myMatchRanges.ToOrigLine line
                         getLineWrapString ()
                     else
-                        getLineIndicatorFillString myContext
+                        getLineIndicatorFillString myContext.lineIndicatorWidth
                 else
                     ""
 
@@ -327,8 +331,8 @@ type WrapLinesRenderer (
                     if cOpt <> NoChar then
                         let positionClass = positionClassifier.Classify line char_
                         match positionClass with
-                        | PositionMainCursor    -> getMainCursorColors    myContext cOpt
-                        | PositionNonMainCursor -> getNonMainCursorColors myContext cOpt
+                        | PositionMainCursor    -> getMainCursorColors    colorScheme cOpt
+                        | PositionNonMainCursor -> getNonMainCursorColors colorScheme cOpt
                         | PositionSelection     -> selectionColors
                         | PositionMatch i       -> matchesColors[i]
                         | _                     -> normalColors

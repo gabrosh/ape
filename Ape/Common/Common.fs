@@ -2,7 +2,7 @@
 
 open Commands.InCommands
 open Commands.OutCommands
-open Context
+open CharRendering
 open DataTypes
 open PositionClassifier
 open Selection
@@ -176,18 +176,6 @@ type IDisplayRenderer =
            firstLine: int -> lastLine: int
         -> unit
 
-/// Returns "line number" string.
-let getLineNumberString (context: AreaContext) line =
-    getLineNumberStringAux context.lineIndicatorWidth line
-
-/// Returns "line wrap" string.
-let getLineWrapString () =
-    getLineWrapStringAux ()
-
-/// Returns filling string for the "line indicator" column of the text area.
-let getLineIndicatorFillString (context: AreaContext) =
-    getLineIndicatorFillStringAux context.lineIndicatorWidth
-
 // commands performers
 
 type CommandInState = {
@@ -224,3 +212,13 @@ type ICommandsPerformer<'Command> =
            'Command -> isSingleSelection: bool
         -> WantedColumnsAction list *
            WantedColumnsAction list
+
+// auxiliary
+
+type CursorPosForStatusArea = {
+    selectionsCount: int
+    line:            int
+    char_:           int
+    firstColumn:     int
+    columnsCount:    int
+}

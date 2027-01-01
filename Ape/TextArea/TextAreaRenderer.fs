@@ -1,5 +1,6 @@
 ﻿module TextAreaRenderer
 
+open Common
 open DataTypes
 open IMatchRanges
 open PositionClassifier

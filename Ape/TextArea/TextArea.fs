@@ -11,6 +11,7 @@ open ConsoleKeys
 open Context
 open DataTypes
 open ITextAreaBuffer
+open LineRendering
 open Settings
 open TextAreaBuffer
 open TextAreaBufferExtract

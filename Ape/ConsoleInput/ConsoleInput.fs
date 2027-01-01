@@ -1,4 +1,4 @@
-﻿module ConsoleInputSource
+﻿module ConsoleInput
 
 open System
 open System.Collections.Concurrent
@@ -10,14 +10,16 @@ open ConsoleInterop_Specific
 
 let private windowSizePollingInterval = 100  // ms
 
+/// ConsoleInput represents next input key, new console window size after
+/// resizing the console window, a fatal exception or a non-fatal exception.
+
 type ConsoleInput =
     | KeyboardInputRead    of Key
     | WindowSizeChanged    of WindowSize
     | FatalExceptionCaught of Exception
     | ExceptionCaught      of Exception
 
-/// ConsoleInputSource provides console input - either the next input key
-/// or the new console window size after resizing the console window.
+/// ConsoleInputSource provides ConsoleInput values.
 
 type ConsoleInputSource () as this_ =
     let myWindowSizeLock     = Object ()

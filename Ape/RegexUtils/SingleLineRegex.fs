@@ -7,6 +7,7 @@ open System.Text
 
 open DataTypes
 open Position
+open RegexUtils
 open Selection
 open TextRanges
 

@@ -2,7 +2,7 @@
 
 open System.Collections.Immutable
 
-open CharCategories
+open CharRendering
 open Commands.OutCommands
 open DataTypes
 

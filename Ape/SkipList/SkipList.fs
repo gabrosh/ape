@@ -318,7 +318,7 @@ type SkipList<'T> (levelsCount: int, maxSize: int) =
 
         let node = toUpdate[0]
 
-        // Can items be inserted into node.chunk without exceeding maxSize?
+        // Item can be inserted into node.chunk without exceeding maxSize?
         if node.chunk.Count + 1 <= maxSize then
             if node.isInUndo then
                 node.chunk <- makeCopy node.chunk

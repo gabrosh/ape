@@ -1,6 +1,5 @@
 ﻿module TextAreaFileWriter
 
-open DataTypes
 open FileUtils
 open IVirtualFile
 

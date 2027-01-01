@@ -193,11 +193,11 @@ let private validateAux name value parse isValid constr =
 
 let private validate name value =
     match specsMap[name] with
-    | Bools          (_, isValid) -> validateAux name value Parsing.parseBool          isValid Bool
-    | Ints           (_, isValid) -> validateAux name value Parsing.parseInt           isValid Int
-    | Strings        (_, isValid) -> validateAux name value Parsing.parseString        isValid String
-    | FileFormats    (_, isValid) -> validateAux name value Parsing.parseFileFormat    isValid FileFormat
-    | ClipboardTypes (_, isValid) -> validateAux name value Parsing.parseClipboardType isValid ClipboardType
+    | Bools          (_, isValid) -> validateAux name value ValueParsing.parseBool          isValid Bool
+    | Ints           (_, isValid) -> validateAux name value ValueParsing.parseInt           isValid Int
+    | Strings        (_, isValid) -> validateAux name value ValueParsing.parseString        isValid String
+    | FileFormats    (_, isValid) -> validateAux name value ValueParsing.parseFileFormat    isValid FileFormat
+    | ClipboardTypes (_, isValid) -> validateAux name value ValueParsing.parseClipboardType isValid ClipboardType
 
 [<TailCall>]
 let rec private isValueFixedRec settings name =

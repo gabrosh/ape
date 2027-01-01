@@ -7,6 +7,7 @@ open System.Text
 open BinarySearch
 open DataTypes
 open Position
+open RegexUtils
 open Selection
 open TextRanges
 open UserMessages

@@ -7,10 +7,6 @@ open System
 let charSpace = ' '
 let charTab   = '\t'
 
-/// Returns true if char c can be displayed directly.
-let canBeDisplayed c =
-    not (System.Char.IsControl c)
-
 /// If bool_ is true, returns Some value, otherwise returns None.
 let optionOfPair (bool_, value) =
     if bool_ then Some value else None
@@ -22,6 +18,10 @@ let resultGet result =
     | Error _  ->
         invalidOp "Result must be (Ok value)"
 
+/// Returns true if char c can be displayed directly.
+let canBeDisplayed c =
+    not (System.Char.IsControl c)
+
 /// Returns n ending characters of string s.
 let endSubstring (s: string) n =
     s.Substring (s.Length - n, n)
@@ -31,17 +31,3 @@ let toTimestampString (dateTime: DateTime) =
     String.Format (
         "{0:yyyy-MM-dd HH:mm:ss.fff} ", dateTime
     )
-
-/// Returns decimal width of given number (ignoring the sign).
-let getDecimalWidth (a: int) =
-    if a = 0 then
-        1
-    else
-        let mutable m = a
-        let mutable n = 0
-
-        while m <> 0 do
-            n <- n + 1
-            m <- m / 10
-
-        n

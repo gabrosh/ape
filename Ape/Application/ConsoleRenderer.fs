@@ -4,10 +4,10 @@ open System
 open System.Runtime.InteropServices
 open System.Text
 
+open CharRendering
 open ColorSchemes
 open Common
 open Context
-open DataTypes
 open Prompt
 open PromptStatus
 open StatusArea

@@ -2,7 +2,7 @@
 
 open Common
 open ConsoleKeys
-open ConsoleInputSource
+open ConsoleInput
 open ConsoleRenderer
 open ConsoleInterop_Common
 open ConsoleInterop_Specific
