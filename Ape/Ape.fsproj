@@ -19,7 +19,6 @@
   <ItemGroup>
     <Compile Include="Utils\TestMines.fs" />
     <Compile Include="Utils\BinarySearch.fs" />
-    <Compile Include="Utils\LineRendering.fs" />
     <Compile Include="Utils\Utils.fs" />
     <Compile Include="SkipList/SkipListAux.fs" />
     <Compile Include="SkipList/SkipList.fs" />
@@ -60,9 +59,10 @@
     <Compile Include="Common\UserMessages.fs" />
     <Compile Include="Common\Settings.fs" />
     <Compile Include="Common\KeyMappings.fs" />
-    <Compile Include="Common\Context.fs" />
+    <Compile Include="Common\LineRendering.fs" />
     <Compile Include="Common\CharCategories.fs" />
     <Compile Include="Common\CharRendering.fs" />
+    <Compile Include="Common\Context.fs" />
     <Compile Include="Common\Common.fs" />
     <Compile Include="RegexUtils\RegexUtils.fs" />
     <Compile Include="RegexUtils\SimpleRegex.fs" />

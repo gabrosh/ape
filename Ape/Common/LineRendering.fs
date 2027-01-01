@@ -1,5 +1,15 @@
 module LineRendering
 
+// types and functions used for rendering
+
+type CursorPosForStatusArea = {
+    selectionsCount: int
+    line:            int
+    char_:           int
+    firstColumn:     int
+    columnsCount:    int
+}
+
 /// Converts position to user position.
 let posToUserPos x =
     x + 1

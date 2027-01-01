@@ -6,6 +6,7 @@ open Commands.InCommands
 open Common
 open Context
 open DataTypes
+open LineRendering
 open MatchRanges
 open Position
 open Selection
@@ -89,7 +90,7 @@ type TextAreaBufferBase (
         myWantedColumns, myMatchRanges, myUndoProvider
     )
     let myRenderer = TextAreaRenderer.TextAreaRenderer (
-        myLines, mySelections, myMatchRanges, myDispatcher
+        mySelections, myMatchRanges, myDispatcher
     )
 
     // delegators
@@ -281,8 +282,28 @@ type TextAreaBufferBase (
     member this.GetDisplayRows () =
         myRenderer.GetDisplayRows this.DisplayPos
 
-    member _.GetCursorPosForStatusArea () =
-        myRenderer.GetCursorPosForStatusArea ()
+    member this.GetCursorPosForStatusArea () =
+        let mainLine = mySelections.Main.Cursor.line
+        let mainChar = mySelections.Main.Cursor.char
+
+        let firstColumn, lastColumn =
+            myDispatcher.DisplayRenderer.GetCharColumns mainLine mainChar
+
+        let columnsCount =
+            let chars = myLines[mainLine]
+            let char_ = mainChar
+            if char_ < chars.Length && chars[char_] = Utils.charTab then
+                lastColumn - firstColumn + 1
+            else
+                0
+
+        {
+            selectionsCount = mySelections.Count
+            line            = myMatchRanges.ToOrigLine mainLine
+            char_           = mainChar
+            firstColumn     = firstColumn
+            columnsCount    = columnsCount
+        }
 
     // Undo/Redo
 

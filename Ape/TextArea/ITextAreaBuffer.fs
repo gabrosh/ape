@@ -4,8 +4,8 @@ open System
 
 open CharRendering
 open Commands.InCommands
-open Common
 open DataTypes
+open LineRendering
 open Selections
 
 type ITextAreaBuffer =

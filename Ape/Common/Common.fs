@@ -212,13 +212,3 @@ type ICommandsPerformer<'Command> =
            'Command -> isSingleSelection: bool
         -> WantedColumnsAction list *
            WantedColumnsAction list
-
-// auxiliary
-
-type CursorPosForStatusArea = {
-    selectionsCount: int
-    line:            int
-    char_:           int
-    firstColumn:     int
-    columnsCount:    int
-}
