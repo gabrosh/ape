@@ -3,8 +3,9 @@
 open System
 open System.Collections.Immutable
 
-/// int type supplement for accessing int's static members.
-type IntType = int
+/// base class of all custom exceptions
+type ApeCustomException (message: string) =
+    inherit Exception(message)
 
 type Chars = Lines.Chars
 type Lines = Lines.Lines

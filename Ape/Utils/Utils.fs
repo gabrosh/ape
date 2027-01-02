@@ -18,16 +18,16 @@ let resultGet result =
     | Error _  ->
         invalidOp "Result must be (Ok value)"
 
-/// Returns true if char c can be displayed directly.
-let canBeDisplayed c =
-    not (System.Char.IsControl c)
-
 /// Returns n ending characters of string s.
 let endSubstring (s: string) n =
-    s.Substring (s.Length - n, n)
+    s.Substring (s.Length - n)
 
 /// Converts dateTime to string in timestamp format.
 let toTimestampString (dateTime: DateTime) =
     String.Format (
         "{0:yyyy-MM-dd HH:mm:ss.fff} ", dateTime
     )
+
+/// Returns true if char c can be displayed directly.
+let canBeDisplayed c =
+    not (System.Char.IsControl c)

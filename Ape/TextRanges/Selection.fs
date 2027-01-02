@@ -1,6 +1,7 @@
 ﻿module Selection
 
-open DataTypes
+open System
+
 open Position
 open TextRange
 open TextRangesModifier
@@ -14,7 +15,7 @@ type WantedColumns = {
 }
 
 let WantedColumns_Zero    = { hard = 0; soft = 0 }
-let WantedColumns_Max     = { hard = IntType.MaxValue; soft = IntType.MaxValue }
+let WantedColumns_Max     = { hard = Int32.MaxValue; soft = Int32.MaxValue }
 let WantedColumns_Default = WantedColumns_Zero
 let WantedColumns_Invalid = WantedColumns_Max
 

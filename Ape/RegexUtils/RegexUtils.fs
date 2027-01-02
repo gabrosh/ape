@@ -10,7 +10,7 @@ type private RegexOptions = System.Text.RegularExpressions.RegexOptions
 
 /// pattern-matching method timeout exception
 type RegexMatchTimeoutException (message: string) =
-    inherit Exception(message)
+    inherit DataTypes.ApeCustomException(message)
 
 /// Regex identifying regular expressions that can match the new line character
 let private canMatchNewLineIdent = Regex @"\\[ns]"

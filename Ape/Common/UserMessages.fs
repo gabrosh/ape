@@ -74,7 +74,7 @@ let WARNING_MATCH_LINES_COUNT_LIMIT_EXCEEDED =
 let WARNING_NOTHING_TO_SEARCH_FOR =
     WarningMessage , "Nothing to search for."
 let WARNING_NOTHING_TO_EXTRACT =
-    WarningMessage   , "Nothing to extract."
+    WarningMessage , "Nothing to extract."
 let WARNING_NO_MATCH_FOUND =
     WarningMessage , "No match found."
 let INFO_NO_SELECTIONS_DISCARDED =
@@ -101,10 +101,10 @@ let WARNING_CHAR_NOT_FOUND =
 let WARNING_PAIRING_CHAR_NOT_FOUND =
     WarningMessage , "Pairing character not found."
 let ERROR_CURSOR_AT_NON_PAIRED_CHAR =
-    ErrorMessage   , "Cursor at non-paired character."
+    ErrorMessage   , "Cursor(s) at non-paired character."
 
 let ERROR_CURSOR_AT_WHITE_SPACE =
-    ErrorMessage   , "Cursor at white-space character."
+    ErrorMessage   , "Cursor(s) at white-space character."
 
 // main functionality
 
@@ -186,6 +186,9 @@ let private exceptionToMessage (ex: Exception) =
     | :? System.ArgumentException when
         ex.Message.StartsWith ("The path is empty.", StringComparison.Ordinal) ->
             makeErrorMessage "Empty file path."
+    | :? DataTypes.ApeCustomException ->
+        let text = getFirstLine ex.Message
+        makeErrorMessage text
     | _ ->
         let text = getFirstLine ex.Message
         formatMessage ERROR_UNEXPECTED_ERROR text

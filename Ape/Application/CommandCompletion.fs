@@ -198,4 +198,4 @@ let getCompletions
     if isCompletable lineStr cursor.char then
         Ok (getCompletionsAux onlyStartingWith lineStr cursor.char)
     else
-        Error "Cursor(s) at wrong position(s)."
+        Error "Cursor(s) at wrong position."

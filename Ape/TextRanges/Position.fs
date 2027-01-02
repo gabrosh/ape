@@ -1,6 +1,6 @@
 ﻿module Position
 
-open DataTypes
+open System
 
 // Position
 
@@ -17,7 +17,7 @@ with
         { line = this.line - lines; char = this.char - chars }
 
 let Position_Zero    = { line = 0; char = 0 }
-let Position_Max     = { line = IntType.MaxValue; char = IntType.MaxValue }
+let Position_Max     = { line = Int32.MaxValue; char = Int32.MaxValue }
 let Position_Default = Position_Zero
 let Position_Invalid = Position_Max
 

@@ -1,9 +1,10 @@
 ﻿module Common
 
+open System
+
 open Commands.InCommands
 open Commands.OutCommands
 open CharRendering
-open DataTypes
 open PositionClassifier
 open Selection
 
@@ -107,9 +108,9 @@ let DisplayPos_Zero = {
 }
 
 let DisplayPos_Invalid = {
-    line    = IntType.MaxValue
-    lineRow = IntType.MaxValue
-    column  = IntType.MaxValue
+    line    = Int32.MaxValue
+    lineRow = Int32.MaxValue
+    column  = Int32.MaxValue
 }
 
 type IDisplayPosToken =

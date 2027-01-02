@@ -1,5 +1,6 @@
 ﻿module MultiLineRegex
 
+open System
 open System.Collections.Generic
 open System.Runtime.InteropServices
 open System.Text
@@ -228,7 +229,7 @@ type AbstractMultiLineRegex (
         if myLineSpecs.Count > linesBumperLength + linesChunkLength then
             this.GetLineStartIndex (linesBumperLength + linesChunkLength)
         else
-            DataTypes.IntType.MaxValue
+            Int32.MaxValue
 
     member private _.GetPosition index =
         let index = myOffset + index

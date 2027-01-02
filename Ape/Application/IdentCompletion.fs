@@ -187,4 +187,4 @@ let getCompletions
 
         Ok (stringInCompl, identCompletions)
     | None ->
-        Error "Cursor(s) at wrong position(s)."
+        Error "Cursor(s) at wrong position."

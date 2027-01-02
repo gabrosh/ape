@@ -1,9 +1,9 @@
 ﻿module TextRanges
 
+open System
 open System.Collections.Generic
 
 open BinarySearch
-open DataTypes
 open TextRange
 
 // type alias used in this file and in data containers
@@ -112,10 +112,10 @@ let private compareLastTo last (a: TextRange) =
 
 /// Returns text ranges in interval <startLine, endLine>.
 let getFromInterval (textRanges: TextRanges) startLine endLine : TextRanges =
-    let compareFun = compareLastTo { line = startLine; char = IntType.MinValue }
+    let compareFun = compareLastTo { line = startLine; char = Int32.MinValue }
     let r1 = findFirstGreaterInSortedArray compareFun textRanges
 
-    let compareFun = compareFirstTo { line = endLine; char = IntType.MaxValue }
+    let compareFun = compareFirstTo { line = endLine; char = Int32.MaxValue }
     let r2 = findLastLowerInSortedArray compareFun textRanges
 
     if r1.IsSome && r2.IsSome then

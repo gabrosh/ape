@@ -12,7 +12,7 @@ open ModifyingAuxiliary
 open TextRange
 open WrappedRef
 
-let private TextRangeIndex_Invalid = IntType.MaxValue
+let private TextRangeIndex_Invalid = Int32.MaxValue
 
 type TextRangesCommandInState = {
     textRangeIndex: int

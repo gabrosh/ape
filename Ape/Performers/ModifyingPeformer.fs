@@ -15,7 +15,7 @@ open Registers
 open Selection
 open WrappedRef
 
-let private SelectionIndex_Invalid = IntType.MaxValue
+let private SelectionIndex_Invalid = Int32.MaxValue
 
 type ModifyingCommandInState = {
     selectionIndex:  int
