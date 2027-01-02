@@ -106,7 +106,7 @@ type ConsoleRenderer (
             | Some message' ->
                 this.RenderFirstStatusRowForMessage message'
             | None ->
-                if myPrompt.IsInCompletion () then
+                if myPrompt.IsInCompletion then
                     this.RenderCompletions (myPrompt.GetCompletionsRow ())
                 else
                     this.RenderFirstStatusRowForStatus isRecording
@@ -115,7 +115,7 @@ type ConsoleRenderer (
         else
             this.RenderText mode
 
-            if myTextArea.IsInCompletion () then
+            if myTextArea.IsInCompletion then
                 this.RenderCompletions (myTextArea.GetCompletionsRow ())
             else
                 this.RenderFirstStatusRowForStatus isRecording

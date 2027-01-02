@@ -1,12 +1,13 @@
 module PromptKeyDispatching
 
+open Commands.AreaCommands
 open Commands.InCommands
 open Common
 open ConsoleKeys
 open DataTypes
 open Prompt
 
-let private performSome (command: InCommand option) f =
+let private performSome<'T> (command: 'T option) f =
     match command with
     | Some command ->
         f command
@@ -36,7 +37,7 @@ let PKD_Insert (prompt: Prompt) key =
         | NoModif InputKey.Delete     -> Some (ModifyingCommand    DeleteChar)
         | NoModif InputKey.Backspace  -> Some (ModifyingCommand    DeletePrevChar)
 
-        | CanBeInserted c             -> Some (ModifyingCommand    (InsertChar c))
+        | CanBeInserted_Prompt c      -> Some (ModifyingCommand    (InsertChar c))
 
         | _                           -> None
 
@@ -225,4 +226,42 @@ let PKD_NormalGoTo (prompt: Prompt) key isExtending =
 
     performSome command (
         fun command -> prompt.PerformCommand true isExtending command
+    )
+
+// Completion
+
+let PKD_Completion (prompt: Prompt) key =
+    let command =
+        match key with
+        | Ctrl    InputKey.Spacebar when not prompt.IsInCompletion
+                                    -> Some EnterExtendedCompletion
+
+        | NoModif InputKey.Escape   when prompt.IsInCompletion
+                                    -> Some LeaveCompletion
+        | Ctrl    InputKey.N
+        | NoModif InputKey.Tab      -> Some GoToNextInCompletion
+
+        | Ctrl    InputKey.P
+        | Shift   InputKey.Tab      -> Some GoToPreviousInCompletion
+
+        | _                         -> None
+
+    performSome command (
+        fun command -> prompt.PerformCompletionCommand command
+    )
+
+// History
+
+let PKD_History (prompt: Prompt) key =
+    let command =
+        match key with
+        | NoModif InputKey.UpArrow   -> Some GoToPreviousInHistoryPart
+        | NoModif InputKey.DownArrow -> Some GoToNextInHistoryPart
+        | Ctrl    InputKey.UpArrow   -> Some GoToPreviousInHistory
+        | Ctrl    InputKey.DownArrow -> Some GoToNextInHistory
+
+        | _                          -> None
+
+    performSome command (
+        fun command -> prompt.PerformHistoryCommand command
     )

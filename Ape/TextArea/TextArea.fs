@@ -3,6 +3,7 @@ module TextArea
 open System
 
 open BuffersRegistry
+open Commands.AreaCommands
 open Commands.InCommands
 open CompletionItems
 open CompletionUtils
@@ -17,7 +18,7 @@ open TextAreaExtract
 open UserMessages
 open WrappedRef
 
-let (|CanBeInserted|_|) key =
+let (|CanBeInserted_TextArea|_|) key =
     match keyToChar key with
     | Some c when Utils.canBeDisplayed c || c = Utils.charTab ->
         Some c
@@ -108,32 +109,23 @@ type TextArea (
 
         myBuffer.PerformCommand isNormalMode isExtending command count
 
-    // Completion
+    member this.PerformCompletionCommand (command: CompletionCommand) =
+        match command with
+        | EnterExtendedCompletion ->
+            this.TrySetCompletion false
+            this.GoToNextInCompletion ()
 
-    member this.TAKD_Completion key =
-        match key with
-        | NoModif InputKey.Escape ->
-            if this.IsInCompletion () then
-                this.GoToFirstInCompletion ()
-                this.ClearCompletions ()
-                true
-            else
-                false
-        | Ctrl InputKey.N         ->
-            if not (this.IsInCompletion ()) then
+        | LeaveCompletion         ->
+            this.GoToFirstInCompletion ()
+            this.ClearCompletions ()
+
+        | GoToNextInCompletion    ->
+            if not this.IsInCompletion then
                 this.TrySetCompletion true
             this.GoToNextInCompletion ()
-            true
-        | Ctrl InputKey.P         ->
-            this.GoToPreviousInCompletion ()
-            true
-        | Ctrl InputKey.Spacebar  ->
-            if not (this.IsInCompletion ()) then
-                this.TrySetCompletion false
-                this.GoToNextInCompletion ()
-            true
 
-        | _ -> false
+        | GoToPreviousInCompletion ->
+            this.GoToPreviousInCompletion ()
 
     // rendering
 
@@ -536,8 +528,14 @@ type TextArea (
 
     // completions
 
-    member _.IsInCompletion () =
-        myCompletions.IsInCompletion ()
+    member _.IsInCompletion =
+        myCompletions.IsInCompletion
+
+    member _.ClearCompletions () =
+        myCompletions.Clear ()
+
+    member _.GetCompletionsRow () =
+        myCompletions.GetCompletionsRow ()
 
     member private this.TrySetCompletion onlyStartingWith =
         myCompletions.TrySet onlyStartingWith (
@@ -571,7 +569,7 @@ type TextArea (
             | None ->
                 ()
 
-        if not (myCompletions.IsInCompletion ()) then
+        if not (myCompletions.IsInCompletion) then
             myCompletions.Clear ()
 
         ret
@@ -582,12 +580,6 @@ type TextArea (
 
         let command = ModifyingCommand (InsertChars ca.toInsert)
         myBuffer.PerformCommand false false command 1
-
-    member _.GetCompletionsRow () =
-        myCompletions.GetCompletionsRow ()
-
-    member _.ClearCompletions () =
-        myCompletions.Clear ()
 
     // IDisposable
 

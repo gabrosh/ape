@@ -1,5 +1,6 @@
 module TextAreaKeyDispatching
 
+open Commands.AreaCommands
 open Commands.InCommands
 open Common
 open ConsoleKeys
@@ -8,7 +9,7 @@ open Registers
 open LineRendering
 open TextArea
 
-let private performSome (command: InCommand option) f =
+let private performSome<'T> (command: 'T option) f =
     match command with
     | Some command ->
         f command
@@ -46,7 +47,7 @@ let TAKD_Insert (textArea: TextArea) key =
         | NoModif InputKey.Delete     -> Some (ModifyingCommand    DeleteChar)
         | NoModif InputKey.Backspace  -> Some (ModifyingCommand    DeletePrevChar)
 
-        | CanBeInserted c             -> Some (ModifyingCommand    (InsertChar c))
+        | CanBeInserted_TextArea c    -> Some (ModifyingCommand    (InsertChar c))
 
         | _                           -> None
 
@@ -338,4 +339,25 @@ let TAKD_NormalView (textArea: TextArea) key =
 
     performSome command (
         fun command -> textArea.PerformCommand true false command 1
+    )
+
+// Completion
+
+let TAKD_Completion (textArea: TextArea) key =
+    let command =
+        match key with
+        | Ctrl    InputKey.Spacebar when not textArea.IsInCompletion
+                                    -> Some EnterExtendedCompletion
+
+        | NoModif InputKey.Escape   when textArea.IsInCompletion
+                                    -> Some LeaveCompletion
+
+        | Ctrl    InputKey.N        -> Some GoToNextInCompletion
+
+        | Ctrl    InputKey.P        -> Some GoToPreviousInCompletion
+
+        | _                         -> None
+
+    performSome command (
+        fun command -> textArea.PerformCompletionCommand command
     )

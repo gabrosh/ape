@@ -51,10 +51,10 @@ type IdentCompletionsTextAreaTest () =
         Assert.AreEqual (expected', result)
 
     let assertInCompletion () =
-        Assert.IsTrue  (myCompletions.IsInCompletion ())
+        Assert.IsTrue  myCompletions.IsInCompletion
 
     let assertNotInCompletion () =
-        Assert.IsFalse (myCompletions.IsInCompletion ())
+        Assert.IsFalse myCompletions.IsInCompletion
 
     // teardown
 

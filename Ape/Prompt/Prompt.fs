@@ -2,6 +2,7 @@ module Prompt
 
 open System
 
+open Commands.AreaCommands
 open Commands.InCommands
 open Common
 open CompletionItems
@@ -14,7 +15,7 @@ open PromptStatus
 open UserMessages
 open WrappedRef
 
-let (|CanBeInserted|_|) key =
+let (|CanBeInserted_Prompt|_|) key =
     match keyToChar key with
     | Some c when Utils.canBeDisplayed c ->
         Some c
@@ -69,51 +70,35 @@ type Prompt (
 
     // commands
 
-    member _.PerformCommand
+    member this.PerformCommand
         (isNormalMode: bool) (isExtending: bool) (command: InCommand) =
 
         myBuffer.PerformCommand isNormalMode isExtending command
 
-    // History, Completion
+    member this.PerformCompletionCommand (command: CompletionCommand) =
+        match command with
+        | EnterExtendedCompletion ->
+            this.TrySetCompletion false
+            this.GoToNextInCompletion ()
 
-    member this.PKD_History key =
-        match key with
-        | NoModif InputKey.UpArrow   -> this.GoToPreviousInHistoryPart ()
-                                        true
-        | NoModif InputKey.DownArrow -> this.GoToNextInHistoryPart ()
-                                        true
-        | Ctrl    InputKey.UpArrow   -> this.GoToPreviousInHistory ()
-                                        true
-        | Ctrl    InputKey.DownArrow -> this.GoToNextInHistory ()
-                                        true
-        | _ -> false
+        | LeaveCompletion         ->
+            this.GoToFirstInCompletion ()
+            this.ClearCompletions ()
 
-    member this.PKD_Completion key =
-        match key with
-        | NoModif InputKey.Escape   ->
-            if this.IsInCompletion () then
-                this.GoToFirstInCompletion ()
-                this.ClearCompletions ()
-                true
-            else
-                false
-        | Ctrl    InputKey.N
-        | NoModif InputKey.Tab      ->
-            if not (this.IsInCompletion ()) then
+        | GoToNextInCompletion    ->
+            if not this.IsInCompletion then
                 this.TrySetCompletion true
             this.GoToNextInCompletion ()
-            true
-        | Ctrl    InputKey.P
-        | Shift   InputKey.Tab      ->
-            this.GoToPreviousInCompletion ()
-            true
-        | Ctrl    InputKey.Spacebar ->
-            if not (this.IsInCompletion ()) then
-                this.TrySetCompletion false
-                this.GoToNextInCompletion ()
-            true
 
-        | _ -> false
+        | GoToPreviousInCompletion ->
+            this.GoToPreviousInCompletion ()
+
+    member this.PerformHistoryCommand (command: HistoryCommand) =
+        match command with
+        | GoToPreviousInHistoryPart -> this.GoToPreviousInHistoryPart ()
+        | GoToNextInHistoryPart     -> this.GoToNextInHistoryPart     ()
+        | GoToPreviousInHistory     -> this.GoToPreviousInHistory     ()
+        | GoToNextInHistory         -> this.GoToNextInHistory         ()
 
     // rendering
 
@@ -173,29 +158,16 @@ type Prompt (
         myHistory     <- None
         myCompletions <- None
 
-    // history
-
-    member private this.GoToPreviousInHistory () =
-        this.GoToInHistory myHistory.Value.GetPrevious
-
-    member private this.GoToNextInHistory () =
-        this.GoToInHistory myHistory.Value.GetNext
-
-    member private this.GoToPreviousInHistoryPart () =
-        this.GoToInHistory myHistory.Value.GetPreviousInPart
-
-    member private this.GoToNextInHistoryPart () =
-        this.GoToInHistory myHistory.Value.GetNextInPart
-
-    member private _.GoToInHistory getFun =
-        match getFun () with
-        | Some line -> myBuffer.LoadCharsFromHistory line
-        | None      -> ()
-
     // completions
 
-    member _.IsInCompletion () =
-        myCompletions.Value.IsInCompletion ()
+    member _.IsInCompletion =
+        myCompletions.Value.IsInCompletion
+
+    member _.ClearCompletions () =
+        myCompletions.Value.Clear ()
+
+    member _.GetCompletionsRow () =
+        myCompletions.Value.GetCompletionsRow ()
 
     member private this.TrySetCompletion onlyStartingWith =
         myCompletions.Value.TrySet onlyStartingWith (
@@ -233,7 +205,7 @@ type Prompt (
             | None ->
                 ()
 
-        if not (completions.IsInCompletion ()) then
+        if not completions.IsInCompletion then
             completions.Clear ()
 
         ret
@@ -245,11 +217,24 @@ type Prompt (
         let command = ModifyingCommand (InsertChars ca.toInsert)
         myBuffer.PerformCommand false false command
 
-    member _.GetCompletionsRow () =
-        myCompletions.Value.GetCompletionsRow ()
+    // history
 
-    member _.ClearCompletions () =
-        myCompletions.Value.Clear ()
+    member this.GoToPreviousInHistory () =
+        this.GoToInHistory myHistory.Value.GetPrevious
+
+    member this.GoToNextInHistory () =
+        this.GoToInHistory myHistory.Value.GetNext
+
+    member this.GoToPreviousInHistoryPart () =
+        this.GoToInHistory myHistory.Value.GetPreviousInPart
+
+    member this.GoToNextInHistoryPart () =
+        this.GoToInHistory myHistory.Value.GetNextInPart
+
+    member private _.GoToInHistory getFun =
+        match getFun () with
+        | Some line -> myBuffer.LoadCharsFromHistory line
+        | None      -> ()
 
     // IDisposable
 

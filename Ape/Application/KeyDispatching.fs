@@ -202,8 +202,8 @@ let private dispatchNormalCount (textArea: TextArea) (registers: Registers) key 
 
     | NoModif     InputKey.Backspace    -> NextMode (deleteCountDigit count)
 
-    | NoModif     InputKey.V
-        when count <= 1                 -> NextMode (NormalMode ViewState)
+    | NoModif     InputKey.V            when count <= 1
+                                        -> NextMode (NormalMode ViewState)
 
     | OptShiftAlt InputKey.F s          -> NextMode (findChar count s LeftToCharState    )
     | OptShiftAlt InputKey.T s          -> NextMode (findChar count s LeftUntilCharState )
@@ -213,8 +213,8 @@ let private dispatchNormalCount (textArea: TextArea) (registers: Registers) key 
     | NoModif     InputKey.Apostrophe   -> NextMode (selectRegister count false)
     | NoModif     InputKey.Quotation    -> NextMode (selectRegister count true )
 
-    | NoModif     InputKey.R
-        when count <= 1                 -> NextMode (NormalMode FillWithCharState)
+    | NoModif     InputKey.R            when count <= 1
+                                        -> NextMode (NormalMode FillWithCharState)
 
     | _ when TAKD_NormalCount textArea key count
                                         -> NextMode (NormalMode NormalMainState)
@@ -260,7 +260,7 @@ let private dispatchNormalFindChar (textArea: TextArea) key count isExtending st
     match key with
     | NoModif InputKey.Escape           -> NextMode (NormalMode NormalMainState)
 
-    | CanBeInserted c                   -> TAKD_NormalFindChar textArea c (max 1 count) isExtending state
+    | CanBeInserted_TextArea c          -> TAKD_NormalFindChar textArea c (max 1 count) isExtending state
                                            NextMode (NormalMode NormalMainState)
 
     | _                                 -> NoChange
@@ -269,7 +269,7 @@ let private dispatchNormalFillWithChar (textArea: TextArea) key =
     match key with
     | NoModif InputKey.Escape           -> NextMode (NormalMode NormalMainState)
 
-    | CanBeInserted c                   -> TAKD_NormalFillWithChar textArea c
+    | CanBeInserted_TextArea c          -> TAKD_NormalFillWithChar textArea c
                                            NextMode (NormalMode NormalMainState)
 
     | _                                 -> NoChange
@@ -294,19 +294,17 @@ let private dispatchNormalView (textArea: TextArea) key =
 
 let private dispatchInsertMain (textArea: TextArea) key =
     match key with
-    | NoModif      InputKey.Escape
-        when not (textArea.IsInCompletion ())
+    | NoModif      InputKey.Escape      when not textArea.IsInCompletion
                                         -> textArea.ClearCompletions ()
                                            NextMode (NormalMode NormalMainState)
 
     | OptShiftCtrl InputKey.R s         -> textArea.ClearCompletions ()
                                            NextMode (InsertMode (InsertPasteState s))
 
-    | _ when TAKD_Insert textArea key
-                                        -> textArea.ClearCompletions ()
+    | _ when TAKD_Insert textArea key   -> textArea.ClearCompletions ()
                                            KeepMode
 
-    | _ when textArea.TAKD_Completion key
+    | _ when TAKD_Completion textArea key
                                         -> KeepMode
 
     | _                                 -> NoChange
@@ -315,7 +313,7 @@ let private dispatchInsertPaste (textArea: TextArea) key isUpper =
     match key with
     | NoModif InputKey.Escape           -> NextMode (InsertMode InsertMainState)
 
-    | CanBeInserted c                   -> TAKD_InsertPaste textArea isUpper c
+    | CanBeInserted_TextArea c          -> TAKD_InsertPaste textArea isUpper c
                                            NextMode (InsertMode InsertMainState)
 
     | _                                 -> NoChange
@@ -357,7 +355,7 @@ let private dispatchPromptNormalMain
 
     | _ when PKD_NormalMain prompt key  -> KeepMode
 
-    | _ when prompt.PKD_History key     -> KeepMode
+    | _ when PKD_History prompt key     -> KeepMode
 
     | _ when PKD_NormalMain_BeforeInsert prompt key
                                         -> NextMode (PromptInsertMode (promptType, PromptInsertMainState))
@@ -392,7 +390,7 @@ let private dispatchPromptNormalFindChar (prompt: Prompt) promptType key isExten
     match key with
     | NoModif InputKey.Escape           -> NextMode (PromptNormalMode (promptType, PromptNormalMainState))
 
-    | CanBeInserted c                   -> PKD_NormalFindChar prompt c isExtending state
+    | CanBeInserted_Prompt c            -> PKD_NormalFindChar prompt c isExtending state
                                            NextMode (PromptNormalMode (promptType, PromptNormalMainState))
 
     | _                                 -> NoChange
@@ -401,7 +399,7 @@ let private dispatchPromptNormalFillWithChar (prompt: Prompt) promptType key =
     match key with
     | NoModif InputKey.Escape           -> NextMode (PromptNormalMode (promptType, PromptNormalMainState))
 
-    | CanBeInserted c                   -> PKD_NormalFillWithChar prompt c
+    | CanBeInserted_Prompt c            -> PKD_NormalFillWithChar prompt c
                                            NextMode (PromptNormalMode (promptType, PromptNormalMainState))
 
     | _                                 -> NoChange
@@ -427,8 +425,7 @@ let private dispatchPromptInsertMain
     | OptShiftCtrl InputKey.R s         -> prompt.ClearCompletions ()
                                            NextMode (PromptInsertMode (promptType, (PromptInsertPasteState s)))
 
-    | OptShift     InputKey.Escape s
-        when not (prompt.IsInCompletion ())
+    | OptShift     InputKey.Escape s    when not prompt.IsInCompletion
                                         -> prompt.ClearCompletions ()
                                            leavePrompt prompt textArea promptType true s
                                            NextMode (NormalMode NormalMainState)
@@ -445,10 +442,10 @@ let private dispatchPromptInsertMain
     | _ when PKD_Insert prompt key      -> prompt.ClearCompletions ()
                                            KeepMode
 
-    | _ when prompt.PKD_History key     -> prompt.ClearCompletions ()
-                                           KeepMode
+    | _ when PKD_Completion prompt key  -> KeepMode
 
-    | _ when prompt.PKD_Completion key  -> KeepMode
+    | _ when PKD_History prompt key     -> prompt.ClearCompletions ()
+                                           KeepMode
 
     | _                                 -> NoChange
 
@@ -456,7 +453,7 @@ let private dispatchPromptInsertPaste (prompt: Prompt) promptType key isUpper =
     match key with
     | NoModif InputKey.Escape           -> NextMode (PromptInsertMode (promptType, PromptInsertMainState))
 
-    | CanBeInserted c                   -> PKD_InsertPaste prompt isUpper c
+    | CanBeInserted_Prompt c            -> PKD_InsertPaste prompt isUpper c
                                            NextMode (PromptInsertMode (promptType, PromptInsertMainState))
 
     | _                                 -> NoChange

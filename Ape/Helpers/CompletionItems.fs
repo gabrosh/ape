@@ -53,16 +53,16 @@ type CompletionItems (
         | Error e ->
             myUserMessages.RegisterMessage (makeErrorMessage e)
 
+    /// Returns true if the completion is activated.
+    member _.IsInCompletion =
+        myCurrent <> (0, 0)
+
     /// Clears the completion sequence.
     member _.Clear () =
         myItems        <- ResizeArray ()
         myItemsString  <- ""
         myItemsIndices <- ResizeArray ()
         myCurrent      <- (0, 0)
-
-    /// Returns true if the completion is activated.
-    member _.IsInCompletion () =
-        myCurrent <> (0, 0)
 
     /// Returns the first item from the completion sequence.
     member this.GetFirst () =

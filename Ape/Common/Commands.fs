@@ -3,6 +3,20 @@ namespace Commands
 open DataTypes
 open Position
 
+module AreaCommands =
+
+    type CompletionCommand =
+        | EnterExtendedCompletion
+        | LeaveCompletion
+        | GoToNextInCompletion
+        | GoToPreviousInCompletion
+
+    type HistoryCommand =
+        | GoToPreviousInHistory
+        | GoToNextInHistory
+        | GoToPreviousInHistoryPart
+        | GoToNextInHistoryPart
+
 module InCommands =
 
     type CommonCommand =
